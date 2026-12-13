@@ -1,5 +1,20 @@
-# Article diagram: personal relations
+# Article diagram：个人关系图
 
-Use [personal relation layouts](article-diagram-personal.md) and `schemas/article-diagram.json`. Explicitly select exchange, convergence, tension, cycle, timeline or hierarchy from source semantics. Fixed 3:2; measured labels; no shrinking to fit. Split by responsibility when outside limits.
+契约定义见 `schemas/article-diagram.json`。自然语言请求默认选用个人关系布局：由 Agent 根据来源语义显式指定 `personal_layout` 与 `render_plan: "structure"`（`aspect: "body-3-2"`）。旧 `family` 与纯公式卡入口已退休，不得脑补拓扑或用纯公式替代关系图。
 
-Legacy family, summary, auto and split formula-card routes are retired. Formula text may be retained as a relationship heading where supported by the source, but no formula-only output or invented graph is allowed. See [migration](personal-style-migration.md).
+## 六类 `personal_layout` 语义边界
+
+| 值 | 关系契约 | 语义判断与边界 |
+|---|---|---|
+| `exchange` | 双向交互方 + 一方内部细节节点（恰好 3 节点/3 边，边均带标签） | 权限、职责与互动方须来自原文，不臆造内部机制 |
+| `convergence` | 多个独立来源以共同关系指向同一目标（2–6 节点） | 不隐含算术相加或先后时序 |
+| `tension` | 两个来源各自张力指向同一目标（恰好 3 节点/2 边，保留两边标签） | 与 `convergence` 区分在于必须由来源建立对立/权衡张力，而非同向汇聚 |
+| `cycle` | 有向闭环，每节点一入一出（3–4 节点） | 存在多分支反馈时拆分为独立阅读职责，不硬塞分支 |
+| `timeline` | 有向单链（2–6 节点） | 日期仅是标签而非坐标；须在 `sentence` 中写明“间距不代表耗时比例” |
+| `hierarchy` | 单根有向树，最多 4 层（2–6 节点） | 无多重继承；完整标签须适配子树宽度 |
+
+## 编写与拆分判断
+
+- `formula`（46px 单行标题，约 950px 宽，中文按 ~18 字保守规划）陈述关系命题（除非用户需要，不必写真公式），不要把整条节点链照搬进标题后又在图里重复一遍。
+- `sentence`（36px 合格性说明，与可选 `subtitle`/`caption` 共占约 972px 单行）须是非空原文支持的判断/条件/作用域；信息不足时给出一句忠实结论。节点细节留在节点标签与 note 中，不删条件、不截断、不缩字、不拆分英文标识符。
+- 浏览器实测放不下报错 `content_fit` 时，在规划期按独立阅读职责拆分为多张带各自证据的图（自动拆分未实现），不可靠删去必需限定词或标签硬塞。

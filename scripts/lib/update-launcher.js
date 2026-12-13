@@ -4,10 +4,11 @@
  * card.js (skill entry) and render-job.mjs (orchestrator) intentionally keep
  * different update wirings — the entry nudges the update check on every run
  * so direct CLI use stays covered, while the orchestrator disables per-child
- * checks and launches one post-job update. What they share is this launcher:
- * one spawn shape, one gate. The gate runs before the spawn (a disabled
- * auto-update must not cost a process) and accepts the same truthy values as
- * scripts/check-update.mjs.
+ * checks and launches one post-job update. A shared render-prelude module was
+ * considered and rejected because the entry and orchestrator need different
+ * subsets by design. What they share is this launcher: one spawn shape, one
+ * gate. The gate runs before the spawn (a disabled auto-update must not cost
+ * a process) and accepts the same truthy values as scripts/check-update.mjs.
  */
 
 const { spawn, spawnSync } = require('child_process');

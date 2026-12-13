@@ -1,23 +1,17 @@
-# Editorial images
+# Editorial image & Paper Wilderness 封面
 
-## Cover: Paper Wilderness only
+契约定义见 `schemas/editorial-image.json`。`tone`/`design` 仅改颜色，不改几何与版式；不自动署名或填充水印。
 
-Read [Paper Wilderness](cover-paper-wilderness.md). All cover requests use this series, including omitted use. Contract: mode=editorial-image, use=cover, cover_series=paper-wilderness, aspect=wechat-cover, title and cover_art. Omitted series/aspect select the same values. The renderer loads the series layout; no motif or custom-HTML cover route remains. Other cover ratios require a separately verified series adaptation and currently fail explicitly.
+## Cover：Paper Wilderness（唯一封面系列）
 
-The calling Agent selects an actually callable image tool, inspects the illustration and supplies a local file. Existing suitable user-selected artwork takes precedence. With no usable artwork or generation capability, stop; do not substitute another style. Never configure a provider inside a renderer or ask for an API key as an implicit dependency.
+- 所有封面请求（含省略 `use`）统一采用 `use: "cover"`、`cover_series: "paper-wilderness"`、`aspect: "wechat-cover"` 与 `cover_art: { path, alt }`。其他画幅当前不支持，需明确说明边界（不可裁宽图冒充方版）。不与 `cover_motif`、`content_html`、`composition_required: true` 混用。
+- **从内容到意象**：先读正文提炼当前主要证据支持的关系，再定意象并保留限制条件（只有标题时须声明仅作标题探索，不脑补正文观点）。保持纸质地形切片、浅俯视角、前景纸层与前左侧单个红色路标；改变内部主体、动作与关系，避免把所有关系机械画成桥或强制小人走山路。`assets/cover-series/paper-wilderness/` 内的 `master.png` 仅作中性参考母版，不可直接当作新封面交付。
+- **素材获取与生图**：优先采用用户提供的合适插画；否则调用当前宿主实际可用的生图工具，以 `master.png` 为主参考（最多附一张系列样例指导笔触，不连续编辑旧封面成品），请求透明背景静态本地 PNG。无可用插画或生图能力时停止生产，不回退到 `cover_motif` 或自由构图。
+- **生成提示模板**：固定部分如下，附加本篇有依据的「主题场景」与「避免误读」两段（规划文字不得进入画面）：
+  > Preserve the reference's paper terrain carrier, shallow elevated perspective, front paper strata and single red marker at front left. Change only the interior scene to express the supplied article relationship. Use clean warm ivory paper, restrained graphite contours and red only on the marker. Keep a readable dominant subject at thumbnail size. No typography, logo, invented facts or documentary reconstruction. Remove decorative scratches, tangled fibers and dense grain. Outside the island must be genuinely transparent: no gray/brown haze, halo, backdrop or drop shadow. Keep the top 8% and four 2% corner squares empty and transparent. Keep any meaningful fog inside the island. Do not copy the example's topic into a different article.
+- **验收要点**：在浅色实际底色与 320px 缩略图下人工复核（不能只看透明底工具预览），确认主体与红标可辨、边缘无灰褐雾层或杂线、纸层视角一致，且标题未缩到不可读。
 
-cover_art has exactly path and alt. Path must be safe absolute local PNG/JPEG/WebP, static, at most32MiB,8192px per side and40million pixels. alt is non-empty text, at most500characters. The renderer embeds the whole image using contain, without cropping, recoloring or shadow. It cannot validate the subject's artistic meaning: actual inspection against the series master and source is required.
+## 正文隐喻与配图（in-article / metaphor）
 
-Do not combine cover_art with cover_motif, content_html or composition_required:true. Series CSS follows bounded custom_css adjustments; custom CSS must not replace the series layout. Headline, subtitle, kicker, source and explicitly supplied branding remain text. Artwork is conceptual, not documentary evidence. Receipt cover_art_snapshot remains separate from Poster media_snapshots; resource hashes, budgets, safety checks and reviewed publication stay mandatory.
-
-## Body metaphor and in-article imagery
-
-use=metaphor or use=in-article requires composition_required:true and non-empty content_html plus custom_css. Body relationships that need precise labels and arrows belong in article-diagram. These body Studio compositions retain their existing aspect options and safety restrictions; they do not use cover_series or cover_art.
-
-Before writing body HTML/CSS, read [taste](taste.md). Main explanatory text must be at least 36px in capture-canvas CSS pixels; short secondary labels at least 24px. A caption carrying the source's central message is body text, not a small metadata label. Fit it by reserving space, not by shrinking it.
-
-Default body aspects: in-article=body-3-2, metaphor=blog-hero. Explicit supported aspects remain documented in schemas/editorial-image.json. Tone/design change colors only. No implied author or watermark. Escape source text, avoid remote or embedded executable resources, and respect the normal Visual Job pipeline.
-
-## Verification
-
-Validate the contract, render with scripts/render-job.mjs, inspect the actual PNG and320px cover preview, review and publish with the hash-bound publisher. Check title wrapping, alpha margins, clean paper, topic-specific imagery and retained source qualifications. A successful file write is not visual acceptance.
+- `use: "in-article"`（默认 `body-3-2`）或 `"metaphor"`（默认 `blog-hero`）须启用 `composition_required: true` 并提供非空 `content_html` 与 `custom_css`。需要精确箭头与节点关系的解释图应改走 `article-diagram`。
+- 编写前先读 [taste](taste.md)。捕获画布 CSS 像素下主解释正文 ≥ 36px，次要标注 ≥ 24px；承载主旨的 caption 视为正文处理，通过预留空间而非缩字适配。

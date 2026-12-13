@@ -65,6 +65,92 @@ export function verifyPersonalDiagrams() {
       assert.equal(crosses,false,'cycle wire crosses label');
     }
   }
+  const tensionShort = {
+    mode: 'article-diagram',
+    tone: 'sharp',
+    title: '交付节奏张力',
+    formula: '速度与质量同时拉扯发布节奏',
+    sentence: '仅针对高频迭代期。',
+    render_plan: 'structure',
+    aspect: 'body-3-2',
+    personal_layout: 'tension',
+    structure: {
+      nodes: [
+        { id: 'speed', label: '抢先上线', note: '缩短验证周期' },
+        { id: 'quality', label: '零回滚', note: '守住线上稳定' },
+        { id: 'pace', label: '灰度发布', note: '分批放大流量' },
+      ],
+      relations: [
+        { from: 'speed', to: 'pace', label: '催促' },
+        { from: 'quality', to: 'pace', label: '拉住' },
+      ],
+    },
+  };
+  const tensionLongToken = {
+    mode: 'article-diagram',
+    tone: 'technical',
+    title: '长标识符张力',
+    formula: '长标识符下张力自动退让为全宽纵向带',
+    sentence: '用于验证超长英文词宽下的自动退让。',
+    render_plan: 'structure',
+    aspect: 'body-3-2',
+    personal_layout: 'tension',
+    structure: {
+      nodes: [
+        { id: 'cfg', label: 'ConfigurationDriftOverload', note: '多环境配置同步延迟' },
+        { id: 'pol', label: 'PolicyEnforcementBoundary', note: '强校验阻断非常规热修' },
+        { id: 'gate', label: 'AutomatedValidationGate', note: '以确定性检查替代口头约定' },
+      ],
+      relations: [
+        { from: 'cfg', to: 'gate', label: '不断放大线上配置漂移风险' },
+        { from: 'pol', to: 'gate', label: '要求改动前通过确定性校验' },
+      ],
+    },
+  };
+  const segmentCrossesRect = ([x1, y1], [x2, y2], r) => {
+    let t0 = 0, t1 = 1;
+    const dx = x2 - x1, dy = y2 - y1;
+    for (const [p, q] of [[-dx, x1 - r.x], [dx, r.x + r.w - x1], [-dy, y1 - r.y], [dy, r.y + r.h - y1]]) {
+      if (p === 0) { if (q <= 0) return false; }
+      else {
+        const t = q / p;
+        if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; }
+        else { if (t < t0) return false; if (t < t1) t1 = t; }
+      }
+    }
+    return t0 < t1;
+  };
+  for (const plan of candidates(analyze(fixtures.tension))) {
+    assert.equal(plan.lines.length, 2, `${plan.name} must have two tension wires`);
+    assert.ok(plan.lines.every(w => w.arrow === true), `${plan.name} wires must carry inward arrows`);
+    assert.equal(plan.boxes.filter(b => b.role === 'target').length, 1, `${plan.name} must mark one target node`);
+    for (const label of plan.labels) {
+      for (const box of plan.boxes) {
+        const overlaps = label.x < box.x + box.w && label.x + label.w > box.x && label.y < box.y + box.h && label.y + label.h > box.y;
+        assert.equal(overlaps, false, `${plan.name} label overlaps node box`);
+      }
+      for (const wire of plan.lines) for (let i = 1; i < wire.points.length; i++) {
+        assert.equal(segmentCrossesRect(wire.points[i - 1], wire.points[i], label), false, `${plan.name} wire crosses label`);
+      }
+    }
+  }
+  for (const [name, input, expectedOrientation] of [
+    ['tension-short', tensionShort, 'tension-horizontal'],
+    ['tension-medium', fixtures.tension, 'tension-converge'],
+    ['tension-long', tensionLongToken, 'tension-stacked'],
+  ]) {
+    assert.equal(validate(input).valid, true, name);
+    const file = path.join(dir, name + '.html');
+    renderer.render(input, file, ctx);
+    const report = JSON.parse(run('scripts/check-output.mjs', ['--html', file, '--width', '1080', '--height', '720', '--skip-png', '--json']));
+    assert.equal(report.pass, true, `${name}: ${JSON.stringify(report)}`);
+    const html = fs.readFileSync(file, 'utf8');
+    assert.match(html, new RegExp(`data-personal-orientation="${expectedOrientation}"`), `${name} picked wrong tension orientation`);
+    assert.match(html, /data-role="target"/, `${name} missing target role`);
+    assert.equal((html.match(/marker-end="url\(#tip\)"/g) || []).length, 2, `${name} missing two inward arrows`);
+    assert.doesNotMatch(html, /id="tip"[\s\S]*?stroke="currentColor"/, `${name} marker still uses currentColor`);
+    assert.match(html, /\.node h2\{[^}]*font-size:40px/, `${name} node h2 font-size not 40px`);
+  }
   for (const kind of ['timeline','exchange']) {
     const input=structuredClone(fixtures[kind]); input.structure.nodes.reverse();
     const graph=analyze(input), original=analyze(fixtures[kind]);

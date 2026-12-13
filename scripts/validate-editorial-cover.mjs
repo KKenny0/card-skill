@@ -183,19 +183,52 @@ try {
     assert.ok((await inspectAlpha('master.png', true)).some(alpha => alpha > 2), 'alpha probe must detect brown haze');
   } finally { await seriesBrowser.close(); }
 
-  for (const [name, title, subtitle] of [
-    ['uncertainty', '20多岁，<br>如何与巨大的<br>不确定性共处？', ''],
-    ['cooperation', 'A2A 到底<br>解决什么问题？', '从 Agent 协作到架构选型（上篇）'],
-    ['rest', '晚年卢梭的<br>心灵避难所', '从世界之敌到自足如神'],
-  ]) {
-    const reportPath = path.join(tmpDir, `series-${name}.report.json`);
-    cardCli({ tmpDir, name: `series-${name}`, input: {
-      mode: 'editorial-image', use: 'cover', aspect: 'wechat-cover', editorial_tone: 'reflective',
-      title, subtitle, custom_css: seriesCss,
-      cover_art: { path: path.join(seriesDir, `${name}.png`), alt: `Series regression scene: ${name}` },
-    }, extraArgs: ['--report', reportPath] });
-    assert.ok(fs.existsSync(reportPath), `${name}: output checker report missing`);
-  }
+  const subtitleCheckBrowser = await chromium.launch({ headless: true });
+  try {
+    const page = await subtitleCheckBrowser.newPage();
+    for (const [name, title, subtitle] of [
+      ['uncertainty', '20多岁，<br>如何与巨大的<br>不确定性共处？', ''],
+      ['cooperation', 'A2A 到底<br>解决什么问题？', '从 Agent 协作到架构选型（上篇）'],
+      ['rest', '晚年卢梭的<br>心灵避难所', '从世界之敌到自足如神'],
+    ]) {
+      const reportPath = path.join(tmpDir, `series-${name}.report.json`);
+      cardCli({ tmpDir, name: `series-${name}`, input: {
+        mode: 'editorial-image', use: 'cover', aspect: 'wechat-cover', editorial_tone: 'reflective',
+        title, subtitle, custom_css: seriesCss,
+        cover_art: { path: path.join(seriesDir, `${name}.png`), alt: `Series regression scene: ${name}` },
+      }, extraArgs: ['--report', reportPath, '--checked-html-dir', tmpDir] });
+      assert.ok(fs.existsSync(reportPath), `${name}: output checker report missing`);
+      const cliReport = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+      const checkWarnings = cliReport.artifacts?.[0]?.checks?.issues || [];
+      assert.equal(checkWarnings.some(item => item.code === 'annotation_text_small'), false, `${name}: unexpected annotation_text_small warning`);
+      if (subtitle) {
+        await page.goto(pathToFileURL(path.join(tmpDir, `series-${name}.checked.html`)).href);
+        assert.equal(await page.locator('.editorial-subtitle').evaluate(el => getComputedStyle(el).fontSize), '26px', `${name}: subtitle font size must be 26px`);
+      }
+    }
+
+    const editorialRenderer = require('./renderers/editorial-image');
+    const studioHtmlPath = path.join(tmpDir, 'studio-flat-canvas.html');
+    editorialRenderer.render({
+      mode: 'editorial-image',
+      title: '纯平纸面隔离验证',
+      use: 'in-article',
+      aspect: 'body-3-2',
+      editorial_tone: 'reflective',
+      composition_required: true,
+      content_html: '<section class="studio-scene"><h1>纯平纸面隔离验证</h1></section>',
+      custom_css: '.studio-scene{flex:1;display:grid;place-items:center}.studio-scene h1{font:400 56px/1.2 var(--font-serif);color:var(--ink)}',
+    }, studioHtmlPath);
+    const studioHtml = fs.readFileSync(studioHtmlPath, 'utf8');
+    assert.doesNotMatch(studioHtml, /\.editorial-frame\b/, 'composition_required studio render must skip cover frame CSS');
+    await page.goto(pathToFileURL(studioHtmlPath).href);
+    const canvasMetrics = await page.evaluate(() => ({
+      bodyBgImage: getComputedStyle(document.body).backgroundImage,
+      grainDisplay: getComputedStyle(document.querySelector('.page > .grain')).display,
+    }));
+    assert.equal(canvasMetrics.bodyBgImage, 'none', 'studio editorial-image must use flat var(--bg) without radial spotlight');
+    assert.equal(canvasMetrics.grainDisplay, 'none', 'studio editorial-image must hide .page > .grain');
+  } finally { await subtitleCheckBrowser.close(); }
   console.log(`Editorial cover checks passed (${((performance.now() - started) / 1000).toFixed(1)}s)`);
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });

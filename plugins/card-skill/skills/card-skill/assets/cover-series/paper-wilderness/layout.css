@@ -4,7 +4,7 @@
   padding: 38px 44px 30px;
 }
 .editorial-copy h1 { font-size: 56px; line-height: 1.15; }
-.editorial-subtitle { font-size: 23px; line-height: 1.5; margin-top: 20px; }
+.editorial-subtitle { font-size: 26px; line-height: 1.45; margin-top: 20px; }
 .editorial-visual { height: 330px; min-width: 0; }
 
 /* Keep the series background clean; texture belongs inside the illustration. */

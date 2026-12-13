@@ -190,6 +190,7 @@
                 "pattern": "\\S"
               },
               "role": {
+                "type": "string",
                 "enum": [
                   "note",
                   "attribution",

@@ -15,7 +15,7 @@ artwork, private account statistics or source-document evidence.
 - `layout.css`: the approved wide-cover layout, automatically loaded by the
   existing `custom_css` field, never imported remotely.
 
-Read `references/cover-paper-wilderness.md` from the skill root for activation,
+Read `references/mode-editorial-image.md` from the skill root for activation,
 prompt construction, content boundaries and inspection requirements. Each new
 episode starts from the neutral master rather than the previous episode.
 

@@ -37,6 +37,7 @@
       "description": "Optional explicit compatibility palette name. Changes colors only."
     },
     "tone": {
+      "type": "string",
       "enum": [
         "reflective",
         "sharp",

@@ -36,6 +36,8 @@ function renderCardBody(body) {
         return `<h2>${escapeHtml(el.text)}</h2>`;
       case 'highlight':
         return `<div class="highlight"><p>${escapeHtml(el.text)}</p></div>`;
+      case 'command':
+        return `<pre class="command-block"><code>${escapeHtml(el.text)}</code></pre>`;
       case 'items': {
         if (!Array.isArray(el.entries)) return '';
         return el.entries.filter(e => e.label && e.text).map(e => `
@@ -85,6 +87,23 @@ function renderCardBody(body) {
   }).join('\n\n');
 }
 
+function isLowDensityContinuationCard(card, { isFirst = false, isReadingNotes = false } = {}) {
+  if (isFirst || isReadingNotes || !Array.isArray(card.body)) return false;
+  if (card.body.length < 1 || card.body.length > 3) return false;
+  if (card.body.some(element => ['media', 'process', 'reading_unit'].includes(element?.type))) return false;
+  const itemEntries = card.body.reduce((sum, element) => (
+    element?.type === 'items' && Array.isArray(element.entries) ? sum + element.entries.length : sum
+  ), 0);
+  if (itemEntries > 2) return false;
+  const visibleText = card.body.map(element => {
+    if (typeof element?.text === 'string') return element.text;
+    if (typeof element?.key === 'string' || typeof element?.value === 'string') return `${element.key || ''}${element.value || ''}`;
+    if (Array.isArray(element?.entries)) return element.entries.map(entry => `${entry?.label || ''}${entry?.text || ''}`).join('');
+    return '';
+  }).join('').replace(/\s+/g, '');
+  return visibleText.length > 0 && visibleText.length <= 160;
+}
+
 function isSparsePosterCard(card) {
   if (!Array.isArray(card.body) || card.body.length === 0 || card.body.length > 2) return false;
   if (card.body.some(element => ['media', 'process'].includes(element?.type))) return false;
@@ -131,9 +150,6 @@ function render(input, outputDir) {
   if (!design) throw new Error(`Design not found: ${input.design}`);
   if (input.variant !== undefined && input.variant !== 'field-notes') throw new Error('Poster styles retired; use field-notes or omit variant. All body types remain supported.');
   const isFieldNotes = true;
-  if (isFieldNotes && !input.design && (!input.tone || input.tone === 'reflective')) {
-    design = { ...design, canvas: '#f7f4ec', accent: '#b53d2c', ink: '#292923', inkMuted: '#625e52', hairline: '#d3ccbd' };
-  }
 
   // Poster template has no dark theme — reject dark-surface designs
   if (design.surface === 'dark') {
@@ -177,6 +193,8 @@ function render(input, outputDir) {
       const brandMark = brandName ? `<div class="brand-mark"><div class="stripe-bar"></div><span>${brandName}</span></div>` : '';
       const logoMark = logoPath ? `<img class="logo-mark" src="${escapeHtml(pathToFileURL(logoPath).href)}" alt="logo">` : '';
       colophonBlock = `<div class="colophon"><div class="colophon-meta">${sourceMark}${brandMark}${logoMark}</div><span class="endmark">■</span></div>`;
+    } else if (isLast && totalCards > 1) {
+      colophonBlock = '<div class="series-endmark" aria-hidden="true"><span class="endmark">■</span></div>';
     }
 
     // Fill template
@@ -198,6 +216,7 @@ function render(input, outputDir) {
       : '';
     const bodyHtml = Array.isArray(card.body) ? renderCardBody(card.body) : '';
     const sparseClass = !isReadingNotes && !isFieldNotes && isSparsePosterCard(card) ? ' sparse-poster' : '';
+    const balancedClass = isFieldNotes && isLowDensityContinuationCard(card, { isFirst, isReadingNotes }) ? ' field-notes-balanced' : '';
     const evidenceClass = card.body?.some(element => element?.type === 'media') ? ' evidence-poster' : '';
     const processClass = card.body?.some(element => element?.type === 'process') ? ' process-poster' : '';
     const hasMediaCaption = card.body?.some(element => element?.type === 'media' && typeof element.caption === 'string' && element.caption.trim());
@@ -209,7 +228,7 @@ function render(input, outputDir) {
     const denseMediaCopyClass = mediaWithCopyClass && isDenseMediaCopyCard(card) ? ' media-copy-dense' : '';
     const processOnlyClass = card.body?.length === 1 && card.body[0]?.type === 'process' ? ' process-only-poster' : '';
     const singleClass = totalCards === 1 ? ' single-poster' : '';
-    html = html.replaceAll('{{CARD_CLASS}}', `${isFieldNotes ? ' field-notes' : ''}${singleClass}${sparseClass}${evidenceClass}${processClass}${mediaOnlyClass}${mediaWithCopyClass}${denseMediaCopyClass}${processOnlyClass}`);
+    html = html.replaceAll('{{CARD_CLASS}}', `${isFieldNotes ? ' field-notes' : ''}${singleClass}${sparseClass}${balancedClass}${evidenceClass}${processClass}${mediaOnlyClass}${mediaWithCopyClass}${denseMediaCopyClass}${processOnlyClass}`);
     html = html.replaceAll('{{BODY_HTML}}', `${cardTitle}${bodyHtml}`);
     html = html.replaceAll('{{COLOPHON_BLOCK}}', colophonBlock);
     html = html.replaceAll('{{LOGO}}', logoPath ? escapeHtml(pathToFileURL(logoPath).href) : '');
@@ -232,4 +251,4 @@ function render(input, outputDir) {
   return results;
 }
 
-module.exports = { render, renderCardBody, calcPosterTitleFontSize, isSparsePosterCard, isDenseMediaCopyCard };
+module.exports = { render, renderCardBody, calcPosterTitleFontSize, isSparsePosterCard, isLowDensityContinuationCard, isDenseMediaCopyCard };

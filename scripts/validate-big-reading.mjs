@@ -46,6 +46,7 @@ export function verifyBigReading() {
   assert.ok(tinyLine.report.issues.some(issue => issue.code === 'big_phrase_too_small'), 'actual child font must be measured');
   const legacy = { mode: 'big', phrase: fixtures.condition.reading_lines.map(l => l.text).join('<br>'), font_size: 104 };
   assert.equal(check('legacy-five-lines', legacy).status, 0, 'legacy phrase must also support five lines');
+  assert.equal(renderer.calcFontSize('规则，边界，'), '146px', 'full-width CJK punctuation must count as 1.0 visual width');
   const base = fs.readFileSync(check('palette-base', fixtures.short).file, 'utf8');
   const alternate = fs.readFileSync(check('palette-other', { ...fixtures.short, tone: 'technical' }).file, 'utf8');
   assert.equal(base.replace(/:root\{[^}]*\}/, ''), alternate.replace(/:root\{[^}]*\}/, ''), 'tone must change only color');

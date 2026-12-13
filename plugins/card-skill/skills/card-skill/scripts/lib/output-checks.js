@@ -35,6 +35,11 @@ const EDITORIAL_ALLOWED_PRIMARY_FONTS = new Set([
   'xiangcuidazijiti',
 ]);
 
+const CONTROLLED_CJK_FONTS = new Set([
+  'xiangcuidengcusong',
+  'xiangcuidazijiti',
+]);
+
 const labelPattern = /badge|label|tag|meta|source|num|kicker|eyebrow|ref|attr|byline|colophon|page-indicator|running-title|header|subtitle|caption|brand|footer/i;
 const formulaAnnotationPattern = /formula-card-deck/i;
 
@@ -152,6 +157,17 @@ const PAGE_DECISION_CHECKS = [
       if (report.editorialFontViolations.length > 0) {
         emit(`Editorial-image text must use a controlled primary font. Use one of: ${[...EDITORIAL_ALLOWED_PRIMARY_FONTS].join(', ')}. Fallback fonts are allowed after the primary font.`,
           { elements: report.editorialFontViolations });
+      }
+    },
+  },
+  {
+    code: 'cjk_font_fallback_uncontrolled',
+    severity: 'error',
+    needs: ['cjkFontViolations'],
+    decide(report, opts, html, emit) {
+      if (report.cjkFontViolations.length > 0) {
+        emit(`Chinese text must resolve to a controlled bundled CJK font (${[...CONTROLLED_CJK_FONTS].join(', ')}), not an OS fallback such as PingFang SC or sans-serif.`,
+          { elements: report.cjkFontViolations });
       }
     },
   },
@@ -397,7 +413,12 @@ const PAGE_DECISION_CHECKS = [
       ];
       const visibleBriefLeaks = report.textSizes.filter(item => {
         const normalized = item.text.replace(/\s+/g, ' ').trim();
-        return briefLeakPatterns.some(pattern => pattern.test(normalized));
+        if (briefLeakPatterns.some(pattern => pattern.test(normalized))) return true;
+        const isShortMetaLabel = item.tag !== 'H1'
+          && normalized.length <= 16
+          && !/[。！？]/.test(normalized)
+          && (labelPattern.test(item.className || '') || (item.fontSize > 0 && item.fontSize <= 32));
+        return isShortMetaLabel && /(?:隐喻|配图示意)/.test(normalized);
       });
       if (visibleBriefLeaks.length > 0) {
         emit('Editorial-image brief or usage notes should not appear in the artwork.', {
@@ -430,7 +451,7 @@ const PAGE_DECISION_CHECKS = [
   {
     code: 'text_line_break_bad',
     severity: 'error',
-    needs: ['headlineLines'],
+    needs: ['headlineLines', 'narrowParagraphLines'],
     decide(report, opts, html, emit) {
       const badHeadlineBreaks = report.headlineLines.filter(item => {
         const last = item.lines[item.lines.length - 1];
@@ -446,9 +467,18 @@ const PAGE_DECISION_CHECKS = [
         const isTooManyLines = item.lineCount > (item.isBigMain === true ? 6 : 3) && item.fontSize >= 48;
         return hasShortCjkLine || isShortLastLine || isCjkOrphan || isTooManyLines;
       });
-      if (badHeadlineBreaks.length > 0) {
+      const badNarrowOrphans = (report.narrowParagraphLines || []).filter(item => {
+        if (item.lineCount < 2) return false;
+        const last = item.lines[item.lines.length - 1];
+        const lastText = (last?.text || '').trim();
+        const cjkOnly = lastText.replace(/[^\u3400-\u9fff]/g, '');
+        const nonCjkAlnum = lastText.replace(/[^A-Za-z0-9]/g, '');
+        return cjkOnly.length === 1 && nonCjkAlnum.length === 0 && lastText.length <= 3;
+      });
+      const badBreaks = [...badHeadlineBreaks, ...badNarrowOrphans];
+      if (badBreaks.length > 0) {
         emit('Headline or short-text line breaks do not meet the visual standard.', {
-          elements: badHeadlineBreaks.map(item => ({
+          elements: badBreaks.map(item => ({
             tag: item.tag,
             className: item.className,
             text: item.text,
@@ -485,7 +515,9 @@ function selfTestPageDecisionChecks() {
     bounds: [],
     textSizes: [],
     headlineLines: [],
+    narrowParagraphLines: [],
     editorialFontViolations: [],
+    cjkFontViolations: [],
     htmlTextBoxOverflows: [],
     editorialVisualSystemErrors: [],
     editorialVisualSystemWarnings: [],
@@ -547,6 +579,7 @@ function selfTestPageDecisionChecks() {
     { code: 'editorial_visual_system_warning', evidence: { editorialVisualSystemWarnings: [{ tag: 'DIV' }] } },
     { code: 'font_load_failed', evidence: { fontLoadFailures: [{ family: 'dm sans' }] } },
     { code: 'editorial_font_primary_not_allowed', evidence: { editorialFontViolations: [{ tag: 'P' }] } },
+    { code: 'cjk_font_fallback_uncontrolled', evidence: { cjkFontViolations: [{ tag: 'P', text: '标签', effectiveCjkFont: 'sans-serif' }] } },
     { code: 'svg_text_outside_viewbox', evidence: { svgTextOutsideViewbox: [{ tag: 'text' }] } },
     { code: 'article_diagram_label_collision', evidence: { articleDiagramLabelCollisions: [{ label: 'x' }] } },
     { code: 'article_diagram_caption_layout', evidence: { articleDiagramCaptionIssues: [{ width: 10 }] } },
@@ -573,10 +606,17 @@ function selfTestPageDecisionChecks() {
     { code: 'mode_label_visible', evidence: { textSizes: [{ tag: 'SPAN', className: '', text: 'Concept  Map', fontSize: 30 }] } },
     { code: 'mode_label_visible', evidence: { textSizes: [{ tag: 'SPAN', className: '', text: '概念图', fontSize: 30 }] }, expectSilent: true },
     { code: 'editorial_brief_visible', evidence: { textSizes: [{ tag: 'P', className: '', text: '这一节作为正文配图使用', fontSize: 30 }] } },
+    { code: 'editorial_brief_visible', evidence: { textSizes: [{ tag: 'P', className: 'eyebrow', text: '约束分层隐喻', fontSize: 28 }] } },
+    { code: 'editorial_brief_visible', evidence: { textSizes: [{ tag: 'SPAN', className: 'tag', text: '规则配图示意', fontSize: 28 }] } },
+    { code: 'editorial_brief_visible', evidence: { textSizes: [{ tag: 'H1', className: '', text: '我们赖以生存的隐喻', fontSize: 64 }] }, expectSilent: true },
+    { code: 'editorial_brief_visible', evidence: { textSizes: [{ tag: 'P', className: '', text: '隐喻帮助我们把抽象系统转成可见结构。', fontSize: 40 }] }, expectSilent: true },
     { code: 'technical_term_spacing_bad', evidence: { textSizes: [{ tag: 'P', className: '', text: 'AIAgent 是什么', fontSize: 30 }] } },
     ...[false, true].flatMap(isBigMain => [4, 6, 7].map(lineCount => ({ code: 'text_line_break_bad', evidence: { headlineLines: [{ tag: 'DIV', className: 'phrase', isBigMain, fontSize: 104, lineCount, lastLineRatio: 1, lines: Array.from({ length: lineCount }, () => ({ text: '完整语义分行', width: 624 })) }] }, expectSilent: isBigMain && lineCount <= 6 }))),
     { code: 'text_line_break_bad', evidence: { headlineLines: [{ tag: 'H1', className: '', text: '标题文本', fontSize: 60, lineCount: 2, lastLineRatio: 0.1, lines: [{ text: '标题文', width: 300 }, { text: '本', width: 50 }] }] } },
     { code: 'text_line_break_bad', evidence: { headlineLines: [{ tag: 'H1', className: '', text: '标题文本内容', fontSize: 60, lineCount: 2, lastLineRatio: 0.5, lines: [{ text: '标题文本内容', width: 420 }, { text: '第二行较宽', width: 250 }] }] }, expectSilent: true },
+    { code: 'text_line_break_bad', evidence: { narrowParagraphLines: [{ tag: 'P', className: '', text: '确定性规则交给镜像校验。', fontSize: 36, lineCount: 2, lastLineRatio: 0.16, boxWidth: 420, lines: [{ text: '确定性规则交给镜像校', width: 396 }, { text: '验。', width: 64 }] }] } },
+    { code: 'text_line_break_bad', evidence: { narrowParagraphLines: [{ tag: 'P', className: '', text: '确定性规则交给校验。', fontSize: 36, lineCount: 2, lastLineRatio: 0.28, boxWidth: 420, lines: [{ text: '确定性规则交给', width: 288 }, { text: '校验。', width: 104 }] }] }, expectSilent: true },
+    { code: 'text_line_break_bad', evidence: { narrowParagraphLines: [{ tag: 'P', className: '', text: '核心指标只看 LCP。', fontSize: 36, lineCount: 2, lastLineRatio: 0.35, boxWidth: 420, lines: [{ text: '核心指标只', width: 240 }, { text: '看 LCP。', width: 140 }] }] }, expectSilent: true },
   ];
 
   const covered = new Set();
@@ -603,6 +643,7 @@ function selfTestPageDecisionChecks() {
 
 module.exports = {
   EDITORIAL_ALLOWED_PRIMARY_FONTS,
+  CONTROLLED_CJK_FONTS,
   PAGE_DECISION_CHECKS,
   issue,
   missingEvidenceFields,

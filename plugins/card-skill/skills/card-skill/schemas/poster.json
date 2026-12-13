@@ -81,10 +81,12 @@
             "contains": {
               "properties": {
                 "type": {
+                  "type": "string",
                   "enum": [
                     "paragraph",
                     "heading",
                     "highlight",
+                    "command",
                     "items",
                     "data_row",
                     "reading_unit",
@@ -109,6 +111,7 @@
                     "paragraph",
                     "heading",
                     "highlight",
+                    "command",
                     "items",
                     "data_row",
                     "divider",
@@ -146,6 +149,7 @@
                   "pattern": "\\S"
                 },
                 "fit": {
+                  "type": "string",
                   "enum": [
                     "cover",
                     "contain"
@@ -154,6 +158,7 @@
                   "description": "Evidence fitting strategy. Defaults to contain so UI and output edges are not silently cropped; choose cover only as an explicit editorial crop."
                 },
                 "position": {
+                  "type": "string",
                   "enum": [
                     "center",
                     "top",
@@ -289,6 +294,32 @@
                         "maxLength": 600,
                         "pattern": "\\S"
                       }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "type": {
+                        "const": "command"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "text"
+                    ],
+                    "properties": {
+                      "text": {
+                        "maxLength": 600,
+                        "pattern": "\\S"
+                      }
+                    },
+                    "propertyNames": {
+                      "enum": [
+                        "type",
+                        "text"
+                      ]
                     }
                   }
                 },

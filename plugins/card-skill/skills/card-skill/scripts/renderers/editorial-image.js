@@ -52,24 +52,8 @@ function renderDefaultContent(input, aspect) {
   `;
 }
 
-function baseCss(input, design, aspect) {
+function canvasCss(input, design, aspect) {
   const textPlan = input.text_plan ? `/* text plan: ${input.text_plan.replace(/\*\//g, '')} */` : '';
-
-  // Dynamic h1 font-size: title visual width vs copy column capacity.
-  // Copy column ~453px in the 2-col grid. At 84px CJK ≈ 5 chars/line (orphan-prone);
-  // 64px ≈ 7 chars/line; 52px ≈ 9 chars/line. Pick the smallest size that lets the
-  // title wrap cleanly without producing a 1-2 char orphan last line.
-  // CJK weight 2, Latin/digit 1, space 0.5. Title weight ≤10 fits at 84px,
-  // ≤14 fits at 64px, otherwise 52px.
-  const titleWeight = [...(input.title || '')].reduce((sum, c) => {
-    if (/\s/.test(c)) return sum + 0.5;
-    if (c.charCodeAt(0) > 0x3400) return sum + 2;
-    return sum + 1;
-  }, 0);
-  const titleFontSize = aspect.height <= 500 ? 64
-                      : titleWeight <= 10 ? 84
-                      : titleWeight <= 14 ? 64
-                      : 52;
 
   return `
     :root {
@@ -89,6 +73,7 @@ function baseCss(input, design, aspect) {
       width: ${aspect.width}px;
       height: ${aspect.height}px;
       overflow: hidden;
+      background: var(--bg);
     }
 
     .page {
@@ -99,10 +84,36 @@ function baseCss(input, design, aspect) {
       flex-direction: column;
     }
 
+    .page > .grain {
+      display: none;
+    }
+
     .colophon {
       display: ${input.logo || input.brand_name || input.source ? 'flex' : 'none'};
     }
 
+    ${textPlan}
+  `;
+}
+
+function coverFrameCss(input, aspect) {
+  // Dynamic h1 font-size: title visual width vs copy column capacity.
+  // Copy column ~453px in the 2-col grid. At 84px CJK ≈ 5 chars/line (orphan-prone);
+  // 64px ≈ 7 chars/line; 52px ≈ 9 chars/line. Pick the smallest size that lets the
+  // title wrap cleanly without producing a 1-2 char orphan last line.
+  // CJK weight 2, Latin/digit 1, space 0.5. Title weight ≤10 fits at 84px,
+  // ≤14 fits at 64px, otherwise 52px.
+  const titleWeight = [...(input.title || '')].reduce((sum, c) => {
+    if (/\s/.test(c)) return sum + 0.5;
+    if (c.charCodeAt(0) > 0x3400) return sum + 2;
+    return sum + 1;
+  }, 0);
+  const titleFontSize = aspect.height <= 500 ? 64
+                      : titleWeight <= 10 ? 84
+                      : titleWeight <= 14 ? 64
+                      : 52;
+
+  return `
     .editorial-frame {
       position: relative;
       min-height: 0;
@@ -130,7 +141,7 @@ function baseCss(input, design, aspect) {
     }
 
     .editorial-kicker {
-      font: 500 24px/1 var(--mono);
+      font: 400 24px/1.2 var(--font-label);
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--accent);
@@ -162,8 +173,6 @@ function baseCss(input, design, aspect) {
       min-width: 280px;
       filter: saturate(0.92);
     }
-
-    ${textPlan}
   `;
 }
 
@@ -204,10 +213,12 @@ function render(input, outputHtmlPath) {
   const contentHtml = input.content_html || renderDefaultContent(input, aspect);
   const artCss = input.cover_art ? '[data-cover-art] .editorial-visual { filter: none; } .editorial-cover-art { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }' : '';
   const seriesCss = !input.use || input.use === 'cover' ? fs.readFileSync(path.resolve(__dirname, '../../assets/cover-series/paper-wilderness/layout.css'), 'utf8') : '';
-  const customCss = `${baseCss(input, design, aspect)}\n${artCss}\n${input.custom_css || ''}\n${seriesCss}`;
+  const customCss = input.composition_required === true
+    ? [canvasCss(input, design, aspect), input.custom_css || ''].filter(Boolean).join('\n')
+    : [canvasCss(input, design, aspect), coverFrameCss(input, aspect), artCss, input.custom_css || '', seriesCss].filter(Boolean).join('\n');
 
-  template = template.replaceAll('{{CUSTOM_CSS}}', customCss);
-  template = template.replaceAll('{{CONTENT_HTML}}', contentHtml);
+  template = template.replace('{{CUSTOM_CSS}}', () => customCss);
+  template = template.replace('{{CONTENT_HTML}}', () => contentHtml);
   template = template.replaceAll('{{SOURCE_LINE}}', sourceLine);
   template = template.replaceAll('{{LOGO}}', logoUrl);
   template = template.replaceAll('{{BRAND_NAME}}', brandName);

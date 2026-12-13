@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, '..');
 const PLUGIN_ROOT = path.join(ROOT, 'plugins', 'card-skill');
 const TARGET = path.join(PLUGIN_ROOT, 'skills', 'card-skill');
 
-const REQUIRED_ENTRIES = [
+export const REQUIRED_ENTRIES = [
   'SKILL.md',
   'README.md',
   'README.zh-CN.md',
@@ -18,7 +18,6 @@ const REQUIRED_ENTRIES = [
   'package.json',
   'package-lock.json',
   'assets',
-  'docs',
   'evals',
   'references',
   'schemas',
@@ -46,12 +45,21 @@ function copyEntry(entry) {
   });
 }
 
-assertInsideRoot(TARGET);
-fs.rmSync(TARGET, { recursive: true, force: true });
-fs.mkdirSync(TARGET, { recursive: true });
+export function packageSkill() {
+  assertInsideRoot(TARGET);
+  fs.rmSync(TARGET, { recursive: true, force: true });
+  fs.mkdirSync(TARGET, { recursive: true });
 
-for (const entry of REQUIRED_ENTRIES) {
-  copyEntry(entry);
+  for (const entry of REQUIRED_ENTRIES) {
+    copyEntry(entry);
+  }
+
+  console.log(`Packaged card-skill into ${path.relative(ROOT, TARGET)}`);
 }
 
-console.log(`Packaged card-skill into ${path.relative(ROOT, TARGET)}`);
+const isEntry = process.argv[1]
+  && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+
+if (isEntry) {
+  packageSkill();
+}

@@ -83,7 +83,12 @@ export async function verifySketchnoteNotes() {
       shapes.push(fs.readFileSync(f,'utf8').replace(/data-card-design="[^"]+"/g,'data-card-design="COLOR"').replace(/#[0-9a-f]{3,8}\b/gi,'#COLOR'));
     }
     for (const shape of shapes.slice(1)) assert.equal(shape,shapes[0]);
-    console.log('Sketchnote notes: 3 PNGs, semantic line breaks, inset/text separation, contract compatibility and palette-only geometry passed.');
+    const commentedPath = path.join(dir, 'commented.html');
+    renderer.render({ ...input, content_html: `<!-- test comment -->${input.content_html}` }, commentedPath);
+    const commentedHtml = fs.readFileSync(commentedPath, 'utf8');
+    assert.equal((commentedHtml.match(/<!-- test comment -->/g) || []).length, 1, 'content_html comment must only appear once in body');
+    assert.doesNotMatch(commentedHtml, /\{\{CONTENT_HTML\}\}|\{\{CUSTOM_CSS\}\}/, 'unreplaced template placeholders leaked');
+    console.log('Sketchnote notes: 3 PNGs, semantic line breaks, inset/text separation, contract compatibility, comment safety and palette-only geometry passed.');
   } finally {
     if (browser) await browser.close();
     fs.rmSync(dir,{recursive:true,force:true});

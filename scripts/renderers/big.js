@@ -25,7 +25,7 @@ function calcFontSize(phraseHtml) {
     .split(/<br\s*\/?>/i)
     .map(line => line.replace(/<[^>]+>/g, ''));
   const visualLength = value => [...value].reduce((sum, char) => {
-    if (/[\u3400-\u9fff]/.test(char)) return sum + 1;
+    if (/[\u3400-\u9fff\u3000-\u303f\uff01-\uff60]/.test(char)) return sum + 1;
     if (/\s/.test(char)) return sum + 0.32;
     return sum + 0.56;
   }, 0);

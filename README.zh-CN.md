@@ -2,11 +2,11 @@
 
 Long 现在以“长页札记”为默认且唯一风格：连续正文、轻旁记、清楚的两级标题，以及显式声明的同源引文组。保留原文与出处，不自动合并相邻引文。
 
-已确认的 mode 各自只保留一种个人风格，封面只保留纸上荒野。Poster 原有内容块统一采用个人札记；旧风格合同需迁移，见[迁移指南](references/personal-style-migration.md)。
+已确认的 mode 各自只保留一种个人风格，封面只保留纸上荒野。Poster 原有内容块统一采用个人札记；旧风格合同由运行时校验提示迁移。
 
 <h1 align="center">card-skill</h1>
 
-正文解释图请求默认采用六类个人关系布局，并用浏览器测量文字是否适配。参见[合同、适用边界与拆图规则](references/article-diagram-personal.md)。旧公式卡和 family 合同需重新规划。
+正文解释图请求默认采用六类个人关系布局，并用浏览器测量文字是否适配。参见[合同、适用边界与拆图规则](references/mode-article-diagram.md)。旧公式卡和 family 合同需重新规划。
 
 <p align="center"><strong>把文章、观点和技术决策，做成可以直接发布的视觉卡片。</strong></p>
 
@@ -54,17 +54,17 @@ comic 现采用**片刻札记**：动作与镜头承担变化，保留干净纸�
 
 | Mode | 唯一风格 | 阅读任务 |
 |---|---|---|
-| cover / editorial-image | [纸上荒野](references/cover-paper-wilderness.md) | 固定系列语言，以主题意象区分每篇 |
-| poster | [个人札记](references/poster-field-notes.md) | 固定 3:4，先按内容关系分组再分页 |
-| article-diagram | [个人关系图](references/article-diagram-personal.md) | 六类关系布局，让结构说明内容 |
-| whiteboard | [推演札记](references/whiteboard-reasoning-notes.md) | 呈现边界、转向与例外；按需要拆成总览＋局部 |
-| sketchnote | [漫游札记](references/sketchnote-wandering-notes.md) | 意象随阅读变化，按内容组织节奏与断行 |
+| cover / editorial-image | [纸上荒野](references/mode-editorial-image.md) | 固定系列语言，以主题意象区分每篇 |
+| poster | [个人札记](references/mode-poster.md) | 固定 3:4，先按内容关系分组再分页 |
+| article-diagram | [个人关系图](references/mode-article-diagram.md) | 六类关系布局，让结构说明内容 |
+| whiteboard | [推演札记](references/mode-whiteboard.md) | 呈现边界、转向与例外；按需要拆成总览＋局部 |
+| sketchnote | [漫游札记](references/mode-sketchnote.md) | 意象随阅读变化，按内容组织节奏与断行 |
 | big | [一句暂记](references/mode-big.md) | 单一重音与语义停顿，完整保留长短句 |
 | long | [长页札记](references/mode-long.md) | 连续正文、轻旁记、两级标题与同源引用组 |
 | infograph | [比较札记](references/mode-infograph.md) | 明确比较维度与指标口径，按条件密度选择单图或总览＋分组详页 |
 | comic | [片刻札记](references/mode-comic.md) | 动作与镜头承担转折，文字补充背景和边界，同画面检验无字阅读 |
 
-<sub>展示图均由仓库内的合同通过正式渲染流程生成。点击完整样张可查看细节；旧风格的迁移见<a href="references/personal-style-migration.md">迁移指南</a>。</sub>
+<sub>展示图均由仓库内的合同通过正式渲染流程生成。点击完整样张可查看细节。</sub>
 
 ## 支持的格式
 
@@ -82,7 +82,7 @@ comic 现采用**片刻札记**：动作与镜头承担变化，保留干净纸�
 | 叙事与冲突转折 | `comic` | Studio | 步骤化叙事、前后转折与故事情境 | [文档](references/mode-comic.md) |
 | 个人随笔与反思 | `sketchnote` | Studio | 温暖亲切的手记风格视觉笔记 | [文档](references/mode-sketchnote.md) |
 
-Sketchnote 自然语言请求默认使用 `variant: "wandering-notes"` 漫游札记：共享字号与间距，按来源组织意象变化、阅读节奏和中文语义断行。仍使用 Studio 完整构图；省略变体同样加载漫游札记。[规则与样例](references/sketchnote-wandering-notes.md)。
+Sketchnote 自然语言请求默认使用 `variant: "wandering-notes"` 漫游札记：共享字号与间距，按来源组织意象变化、阅读节奏和中文语义断行。仍使用 Studio 完整构图；省略变体同样加载漫游札记。[规则与样例](references/mode-sketchnote.md)。
 
 > **Stable 与 Studio 的区别：**
 > - **Stable 模式：** 使用内置确定性模板，渲染快、排版稳定，适合批量生产。
@@ -149,7 +149,7 @@ npx skills use KKenny0/card-skill/plugins/card-skill/skills/card-skill --skill c
 
 **纸上荒野：唯一封面系列**
 
-普通封面请求也直接使用纸上荒野：大标题、纸质地形与红色路标，意象随正文变化。renderer 自动加载系列布局；需要合适插画或可用生图能力，不回退到通用 motif。当前只支持已验证的 wechat-cover 横版，方版适配尚未提供。不自动添加署名。[系列工作流](references/cover-paper-wilderness.md)。
+普通封面请求也直接使用纸上荒野：大标题、纸质地形与红色路标，意象随正文变化。renderer 自动加载系列布局；需要合适插画或可用生图能力，不回退到通用 motif。当前只支持已验证的 wechat-cover 横版，方版适配尚未提供。不自动添加署名。[系列工作流](references/mode-editorial-image.md)。
 
 **正文解释图 / 个人关系布局**
 ```text

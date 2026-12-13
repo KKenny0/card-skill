@@ -8,24 +8,15 @@
 
   Placeholders (replaced before rendering):
   ─────────────────────────────────────────────────────────────────────
-  {{BG_COLOR}}       — background / canvas color (sets --bg)
-  {{ACCENT_COLOR}}   — accent color (sets --accent)
-  LOGO / BRAND_NAME — optional active-markup substitutions; placeholders
-                      are intentionally omitted from this comment block
-
-  {{HEADER_BLOCK}}   — shared running header HTML (empty for a single card):
-                        <div class="header">
-                          <span class="running-title">…</span>
-                          <span class="page-indicator">2 / 4</span>
-                        </div>
-  {{TITLE_BLOCK}}    — title area HTML (empty for continuation cards):
-                        <div class="title-area">…</div>
-  {{BODY_HTML}}      — card body content (paragraphs, items,
-                        highlights, dividers, data-rows, etc.)
-  {{CARD_CLASS}}     — optional card modifier class, including leading space
-  {{PAGE_INFO}}      — "1 / N" page indicator text; empty for single-card
-  {{COLOPHON_BLOCK}} — colophon HTML (last card only, empty for others):
-                        <div class="colophon">…</div>
+  BG_COLOR        — background / canvas color (sets --bg)
+  ACCENT_COLOR    — accent color (sets --accent)
+  LOGO / BRAND_NAME — optional active-markup substitutions
+  HEADER_BLOCK    — shared running header HTML (empty for a single card)
+  TITLE_BLOCK     — title area HTML (empty for continuation cards)
+  BODY_HTML       — card body content
+  CARD_CLASS      — optional card modifier class, including leading space
+  PAGE_INFO       — page indicator text; empty for single-card
+  COLOPHON_BLOCK  — colophon HTML (last card only, empty for others)
   ══════════════════════════════════════════════════════════════════════
 -->
 <!DOCTYPE html>
@@ -35,12 +26,6 @@
 <style>
   /* ── Fonts ──────────────────────────────────────────────────────── */
   @import url('file://{{FONT_BASE}}/local-fonts.css');
-
-  @font-face {
-    font-family: 'XiangcuiDengcusong';
-    src: url('file://{{FONT_BASE}}/XiangcuiDengcusong.ttf') format('truetype');
-    font-weight: normal;
-  }
 
   /* ── Design tokens (brand-agnostic, overridden per card) ───────── */
   :root {
@@ -54,9 +39,9 @@
     --radius:      6px;
 
     /* type system */
-    --sans:     'DM Sans', -apple-system, system-ui, sans-serif;
-    --zh-serif: 'XiangcuiDengcusong', Georgia, serif;
-    --mono:     'JetBrains Mono', 'SF Mono', 'Menlo', monospace;
+    --sans:     var(--font-label);
+    --zh-serif: var(--font-body);
+    --mono:     var(--font-mono);
   }
 
   /* ── Reset ─────────────────────────────────────────────────────── */
@@ -97,9 +82,9 @@
   }
 
   .running-title {
-    font: 500 24px/1 var(--sans);
+    font: 400 26px/1.2 var(--font-label);
     color: var(--ink-muted);
-    letter-spacing: 0.01em;
+    letter-spacing: 0.02em;
   }
 
   .page-indicator {
@@ -117,7 +102,7 @@
   }
 
   .title-area h1 {
-    font-family: var(--zh-serif);
+    font-family: var(--font-serif);
     font-size: 92px;
     font-weight: 400;
     line-height: 1.15;
@@ -310,12 +295,12 @@
   .process-step {
     position: relative;
     flex: 1 1 0;
-    min-height: 150px;
+    min-height: 152px;
     display: grid;
-    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-columns: 76px minmax(0, 1fr);
     align-items: center;
-    column-gap: 30px;
-    padding: 26px 8px;
+    column-gap: 32px;
+    padding: 30px 0;
   }
 
   .process-step + .process-step { border-top: 1px solid var(--hairline); }
@@ -323,24 +308,27 @@
   .process-step::before {
     content: '';
     position: absolute;
-    left: 47px;
-    top: -1px;
-    bottom: -1px;
+    left: 36px;
+    top: 0;
+    bottom: 0;
     width: 1px;
     background: var(--hairline);
   }
 
+  .process-step:first-child::before { top: 50%; }
+  .process-step:last-child::before { bottom: 50%; }
+
   .process-index {
     position: relative;
     z-index: 1;
-    width: 70px;
-    height: 70px;
+    width: 72px;
+    height: 72px;
     display: grid;
     place-items: center;
     border: 1px solid var(--accent);
     border-radius: 50%;
     background: var(--bg);
-    font: 600 24px/1 var(--mono);
+    font: 600 26px/1 var(--mono);
     color: var(--accent);
     letter-spacing: 0.02em;
   }
@@ -450,6 +438,25 @@
     color: var(--ink);
     letter-spacing: 0;
     margin-bottom: 0;
+  }
+
+  /* ── Command block (executable CLI / code line) ────────────────── */
+  .command-block {
+    margin: 24px 0 32px;
+    padding: 22px 26px;
+    background: var(--surface-1);
+    border: 1px solid var(--hairline);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 500 32px/1.45 var(--mono);
+    color: var(--ink);
+  }
+
+  .command-block code {
+    font: inherit;
+    color: inherit;
   }
 
   /* ── Labeled items ─────────────────────────────────────────────── */
@@ -565,10 +572,26 @@
     color: var(--ink-muted);
     letter-spacing: 0.1em;
   }
+
+  .series-endmark {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .series-endmark .endmark {
+    flex: 0 0 auto;
+    font: 500 24px/1 var(--mono);
+    color: var(--ink-muted);
+    letter-spacing: 0.1em;
+  }
   /* Personal field notes: semantic grouping is planned before rendering. */
   html:has(.field-notes), body:has(.field-notes) { background: var(--bg); }
   .card.field-notes { padding:76px 76px 76px 90px; }
-  .field-notes::before { content:''; position:absolute; left:42px; top:80px; width:10px; height:28px; background:var(--accent); clip-path:polygon(0 0,100% 15%,100% 100%,0 85%); }
+  .field-notes::before { content:''; position:absolute; left:42px; top:79px; width:10px; height:24px; background:var(--accent); clip-path:polygon(0 0,100% 15%,100% 100%,0 85%); }
   .field-notes .header { padding-bottom:22px; margin-bottom:40px; }
   .field-notes .page-indicator { color:var(--accent); }
   .field-notes .title-area { flex:0; padding:18px 0 34px; }
@@ -579,22 +602,27 @@
   .field-notes .body-content > h2:not(:first-child) { margin-top:24px; }
   .field-notes .body-content > p { font-size:38px; line-height:1.65; margin:0 0 28px; }
   .field-notes .item { flex:0 0 auto; display:grid; grid-template-columns:156px minmax(0,1fr); gap:20px; align-items:start; padding:34px 0; margin:0; border:0; }
-  .field-notes .item .label { font-family:var(--zh-serif); font-size:36px; line-height:1.55; color:var(--ink-muted); letter-spacing:0; padding:0; text-transform:none; }
+  .field-notes .item .label { font-family:var(--font-label); font-size:36px; line-height:1.55; color:var(--ink-muted); letter-spacing:0; padding:0; text-transform:none; }
   .field-notes .item p:last-child { font-size:38px; line-height:1.55; margin:0; padding-left:24px; border-left:1px solid var(--hairline); white-space:pre-line; }
-  .field-notes .highlight { background:transparent; border-left:3px solid var(--accent); padding:14px 0 14px 26px; margin:30px 0 0; }
+  .field-notes .highlight { background:transparent; border-left:3px solid var(--accent); border-radius:0; padding:14px 0 14px 26px; margin:28px 0 36px; }
   .field-notes .highlight p { font-size:38px; line-height:1.55; margin:0; }
+  .field-notes .command-block { border-radius:0; margin:24px 0 36px; padding:22px 26px; background:var(--surface-1); border:1px solid var(--hairline); border-left:3px solid var(--accent); }
+  .card.field-notes.field-notes-balanced .body-content { flex:1 1 auto; justify-content:center; padding-bottom:110px; }
   .field-notes .body-content:has(.highlight) .item { padding:28px 0; }
   .field-notes:not(:has(.title-area)) .body-content:has(.highlight) .item { padding:32px 0; }
   /* Content capabilities share the same field-notes reading surface. */
-  .field-notes .reading-label { font:400 36px/1.4 var(--zh-serif); letter-spacing:0; }
+  .field-notes .reading-label { font:400 36px/1.4 var(--font-label); letter-spacing:0; }
   .field-notes .reading-quote p, .field-notes .reading-thought p { font-size:38px; line-height:1.55; }
   .field-notes .reading-thought { background:transparent; border:0; border-left:1px solid var(--hairline); border-radius:0; padding:0 0 0 24px; }
   .field-notes .data-row { gap:24px; align-items:start; }
-  .field-notes .data-row .key { font:400 36px/1.55 var(--zh-serif); flex:0 0 156px; }
+  .field-notes .data-row .key { font:400 36px/1.55 var(--font-label); flex:0 0 156px; }
   .field-notes .data-row .value { font:400 38px/1.55 var(--zh-serif); white-space:pre-line; overflow-wrap:anywhere; min-width:0; }
+  .field-notes .native-process { min-height:0; }
+  .card.field-notes.process-only-poster .native-process { min-height:760px; }
   .field-notes .process-copy h3 { font-size:38px; }
   .field-notes .process-copy p { font-size:38px; line-height:1.55; }
-  .field-notes .process-index, .field-notes .evidence-media figcaption { font-size:36px; }
+  .field-notes .process-index { font-size:26px; }
+  .field-notes .evidence-media figcaption { font-size:36px; }
 </style>
 </head>
 <body>

@@ -519,7 +519,9 @@ async function inspectPage(opts, html, issues) {
       const bounds = [];
       const textSizes = [];
       const headlineLines = [];
+      const narrowParagraphLines = [];
       const editorialFontViolations = [];
+      const cjkFontViolations = [];
       const htmlTextBoxOverflows = [];
       const editorialVisualSystemErrors = [];
       const editorialVisualSystemWarnings = [];
@@ -545,6 +547,26 @@ async function inspectPage(opts, html, issues) {
         'xiangcuidengcusong',
         'xiangcuidazijiti',
       ]);
+      const latinOnlyBundledFonts = new Set([
+        'dm sans',
+        'dm serif display',
+        'jetbrains mono',
+      ]);
+      const controlledCjkFonts = new Set([
+        'xiangcuidengcusong',
+        'xiangcuidazijiti',
+      ]);
+      const labelPattern = /badge|label|tag|meta|source|num|kicker|eyebrow|ref|attr|byline|colophon|page-indicator|running-title|header|subtitle|caption|brand|footer/i;
+
+      function findEffectiveCjkFont(families) {
+        for (const raw of families) {
+          const name = normalizeFontFamily(raw);
+          if (!name) continue;
+          if (latinOnlyBundledFonts.has(name)) continue;
+          return name;
+        }
+        return '';
+      }
 
       function splitFontFamilies(value) {
         const families = [];
@@ -772,6 +794,19 @@ async function inspectPage(opts, html, issues) {
             });
           }
 
+          if (/[\u3400-\u9fff]/.test(text)) {
+            const effectiveCjkFont = findEffectiveCjkFont(families);
+            if (!effectiveCjkFont || !controlledCjkFonts.has(effectiveCjkFont)) {
+              cjkFontViolations.push({
+                tag: el.tagName,
+                className,
+                text: text.slice(0, 80),
+                effectiveCjkFont: effectiveCjkFont || '(none)',
+                fontFamily: (cs.fontFamily || '').slice(0, 160),
+              });
+            }
+          }
+
           const frame = nearestTextFrame(el);
           if (frame) {
             const frameRect = frame.getBoundingClientRect();
@@ -809,6 +844,39 @@ async function inspectPage(opts, html, issues) {
             lineBreaks.isBigMain = isBigMode && el.matches('[data-card-mode="big"] .phrase');
             headlineLines.push(lineBreaks);
           }
+        } else if (
+          ['P', 'LI', 'BLOCKQUOTE', 'DIV'].includes(el.tagName)
+          && text
+          && !hasVisibleTextChild(el)
+          && !ignoreBounds.test(className)
+          && !labelPattern.test(className)
+          && !el.closest('.colophon, .header')
+          && rect.width > 0
+          && rect.width <= 540
+        ) {
+          const narrowBreaks = getLineBreaks(el, 30);
+          if (narrowBreaks) {
+            narrowBreaks.boxWidth = Math.round(rect.width);
+            narrowParagraphLines.push(narrowBreaks);
+          }
+        }
+      }
+
+      for (const textEl of document.querySelectorAll('svg text')) {
+        if (!isVisible(textEl)) continue;
+        const svgText = (textEl.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!svgText || !/[\u3400-\u9fff]/.test(svgText)) continue;
+        const svgCs = window.getComputedStyle(textEl);
+        const svgFamilies = splitFontFamilies(svgCs.fontFamily || '');
+        const effectiveCjkFont = findEffectiveCjkFont(svgFamilies);
+        if (!effectiveCjkFont || !controlledCjkFonts.has(effectiveCjkFont)) {
+          cjkFontViolations.push({
+            tag: 'SVG:TEXT',
+            className: typeof textEl.className?.baseVal === 'string' ? textEl.className.baseVal : '',
+            text: svgText.slice(0, 80),
+            effectiveCjkFont: effectiveCjkFont || '(none)',
+            fontFamily: (svgCs.fontFamily || '').slice(0, 160),
+          });
         }
       }
 
@@ -1219,7 +1287,9 @@ async function inspectPage(opts, html, issues) {
         bounds: bounds.slice(0, 20),
         textSizes,
         headlineLines: headlineLines.slice(0, 20),
+        narrowParagraphLines: narrowParagraphLines.slice(0, 100),
         editorialFontViolations: editorialFontViolations.slice(0, 10),
+        cjkFontViolations: cjkFontViolations.slice(0, 10),
         htmlTextBoxOverflows: htmlTextBoxOverflows.slice(0, 10),
         editorialVisualSystemErrors: editorialVisualSystemErrors.slice(0, 10),
         editorialVisualSystemWarnings: editorialVisualSystemWarnings.slice(0, 10),

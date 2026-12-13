@@ -9,7 +9,7 @@ function render(input, htmlPath) {
   const errors = validateNotes(input);
   if (errors.length) throw new Error(errors.join('; '));
   const design = getDesign(resolveDesignNameForInput(input, 'stripe'));
-  const font = pathToFileURL(path.resolve(__dirname, '../../assets/fonts/XiangcuiDengcusong.ttf')).href;
+  const fonts = pathToFileURL(path.resolve(__dirname, '../../assets/fonts')).href;
   const css = fs.readFileSync(path.resolve(__dirname, '../../assets/whiteboard-notes.css'), 'utf8');
   const blocks = input.steps.map(s => {
     let content;
@@ -30,7 +30,7 @@ function render(input, htmlPath) {
     cursor += word ? word.length : 1;
   }
   const tokens = `--bg:${design.canvas};--ink:${design.ink};--muted:${design.inkMuted};--accent:${design.accent};--line:${design.hairline};--surface:${design.surface1};`;
-  fs.writeFileSync(htmlPath, `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=1080"><title>${esc(input.title)}</title><style>@font-face{font-family:Notes;src:url('${font}')} :root{${tokens}}\n${css}</style><body><main class="notes"><header>${input.subtitle ? `<p class="kicker">${esc(input.subtitle)}</p>` : ''}<h1>${title}</h1></header>${entry}${blocks}${exit}${brand}</main></body></html>`, 'utf8');
+  fs.writeFileSync(htmlPath, `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=1080"><title>${esc(input.title)}</title><style>@import url('${fonts}/local-fonts.css');:root{${tokens}}\n${css}</style><body><main class="notes"><header>${input.subtitle ? `<p class="kicker">${esc(input.subtitle)}</p>` : ''}<h1>${title}</h1></header>${entry}${blocks}${exit}${brand}</main></body></html>`, 'utf8');
   return { htmlPath, captureWidth: 1080, captureHeight: 800, fullpage: true };
 }
 module.exports = { render };

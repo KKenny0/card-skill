@@ -23,6 +23,8 @@ export async function verifyInfographNotes({outputDir}={}) {
    assert.equal(await page.locator('.page').getAttribute('data-card-variant'),'comparison-notes');
    assert.equal(await page.locator('.grain').evaluateAll(es=>es.every(e=>getComputedStyle(e).display==='none')),true);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>1080),false);
+   const takeawayInkOk = await page.evaluate(()=>{const p=document.querySelector('.takeaway p');if(!p)return true;const ink=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();const probe=document.createElement('span');probe.style.color=ink;document.body.appendChild(probe);const expected=getComputedStyle(probe).color;probe.remove();return getComputedStyle(p).color===expected;});
+   assert.equal(takeawayInkOk,true,`${name}: .takeaway p must use primary --ink color`);
    assert.equal(await page.locator('.unit,.reading-unit').evaluateAll(es=>es.every(e=>{const r=document.createRange();r.selectNodeContents(e);return new Set([...r.getClientRects()].map(x=>Math.round(x.y))).size<=1})),true,'Protected phrase wraps');
    if(['metrics','cursor'].includes(name))assert.equal(await page.locator(name==='metrics'?'.threshold':'.delta').evaluateAll(es=>new Set(es.map(e=>getComputedStyle(e).fontSize)).size),1,'Peer metrics must retain equal size');
    if(['loading','interaction','stability'].includes(name))assert.match(texts[name],/返回第1页总览/);

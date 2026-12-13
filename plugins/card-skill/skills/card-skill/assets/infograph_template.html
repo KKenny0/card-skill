@@ -5,17 +5,6 @@
 <style>
   @import url('file://{{FONT_BASE}}/local-fonts.css');
 
-  @font-face {
-    font-family: 'XiangcuiDengcusong';
-    src: url('file://{{FONT_BASE}}/XiangcuiDengcusong.ttf') format('truetype');
-    font-weight: normal;
-  }
-  @font-face {
-    font-family: 'XiangcuiDazijiti';
-    src: url('file://{{FONT_BASE}}/香萃打字机体 W40.ttf') format('truetype');
-    font-weight: normal;
-  }
-
   :root {
     --bg: #f5f0e8;
     --green: #e9e1d4;
@@ -29,9 +18,9 @@
     --surface-2: #e9e1d4;
     --hairline: #d8cdbc;
     --radius: 6px;
-    --serif: 'DM Serif Display', Georgia, serif;
-    --sans: 'DM Sans', -apple-system, system-ui, sans-serif;
-    --mono: 'JetBrains Mono', 'SF Mono', 'Menlo', monospace;
+    --serif: var(--font-serif);
+    --sans: var(--font-label);
+    --mono: var(--font-mono);
     --zh-serif: 'XiangcuiDengcusong', serif;
   }
 

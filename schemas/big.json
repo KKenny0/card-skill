@@ -88,6 +88,7 @@
             "maximum": 200
           },
           "pause_before": {
+            "type": "string",
             "enum": [
               "none",
               "short",

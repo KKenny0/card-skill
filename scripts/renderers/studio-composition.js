@@ -94,7 +94,7 @@ function render(input, outputHtmlPath) {
     const slotError = require('../lib/comic-art').comicArtSlotError(input);
     if (slotError) throw new Error(slotError);
     const content = art ? input.content_html.replace('{{COMIC_ART}}', `<img class="comic-art" src="${escapeHtml(pathToFileURL(path.resolve(art.path)).href)}" alt="${escapeHtml(art.alt)}">`) : input.content_html;
-    html = html.replaceAll('{{PANELS_HTML}}', content);
+    html = html.replace('{{PANELS_HTML}}', () => content);
     html = html.replaceAll('{{COLOPHON_BLOCK}}', colophon(input, designName, true));
   } else {
     const logoUrl = input.logo ? escapeHtml(pathToFileURL(path.resolve(input.logo)).href) : '';
@@ -102,7 +102,7 @@ function render(input, outputHtmlPath) {
     const sourceLine = input.source ? `<span class="info-source">${escapeHtml(input.source)}</span>` : '';
     html = html.replaceAll('{{TITLE}}', escapeHtml(input.title));
     html = html.replaceAll('{{SUBTITLE}}', escapeHtml(input.subtitle || ''));
-    html = html.replaceAll('{{CONTENT_HTML}}', input.content_html);
+    html = html.replace('{{CONTENT_HTML}}', () => input.content_html);
     html = html.replaceAll('{{LOGO}}', logoUrl);
     html = html.replaceAll('{{BRAND_NAME}}', brandName);
     html = html.replaceAll('{{SOURCE_LINE}}', sourceLine);
@@ -117,7 +117,7 @@ function render(input, outputHtmlPath) {
     : wanderingNotes
     ? fs.readFileSync(path.join(ASSETS, 'sketchnote-wandering-notes.css'), 'utf8')
     : '';
-  html = html.replaceAll('{{CUSTOM_CSS}}', `${tokenOverrides}\n${variantCss ? `${variantCss}\n` : ''}${input.custom_css}`);
+  html = html.replace('{{CUSTOM_CSS}}', () => `${tokenOverrides}\n${variantCss ? `${variantCss}\n` : ''}${input.custom_css}`);
   html = html.replaceAll('{{LOGO}}', '');
   html = html.replaceAll('{{BRAND_NAME}}', '');
   html = html.replaceAll('{{SOURCE_LINE}}', '');

@@ -199,7 +199,7 @@ function artifactVisibleStrings(contract, artifactIndex) {
       // Series chrome can be omitted, clipped, or shown only on another page.
       const visible = [];
       for (const element of projection.card?.body || []) {
-        if (['paragraph', 'heading', 'highlight'].includes(element?.type)) visible.push(element.text);
+        if (['paragraph', 'heading', 'highlight', 'command'].includes(element?.type)) visible.push(element.text);
         // Item labels are uppercased by the template; only the body copy is
         // an exact-evidence surface.
         else if (element?.type === 'items') visible.push(...(element.entries || []).map(entry => entry?.text));

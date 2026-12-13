@@ -1,19 +1,16 @@
-# Whiteboard：推演札记
+# Whiteboard：推演札记（reasoning-notes）
 
-自然语言白板请求默认明确写入 `variant: "reasoning-notes"`。先读[推演、单图与拆图规则](whiteboard-reasoning-notes.md)，再按[Visual Job](visual-job.md)生成、审核与交付。省略 variant 同样使用推演札记；显式 classic 拒绝并提示迁移。
+契约定义见 `schemas/whiteboard.json`。自然语言请求默认使用 `variant: "reasoning-notes"`（结构化输入，不接受 `content_html`/`custom_css`）。保留依据、反例、否定、例外与未知，不用颜色区分逻辑关系，不为了控高度缩字。
 
-这是结构化模式，不接受 content_html/custom_css，不手写HTML绕过渲染器。合同见 schemas/whiteboard.json，运行时校验由 scripts/lib/schema.js 与 whiteboard-notes.js 负责。
+## 块布局选择（由来源关系决定，不按节点数猜测）
 
-## 内容块
+- `chain`：`stack`（常规递进）、`opposition`（期待与现实/原判断与反例，恰好 3 节点：左、关系词、右，不自动补因果箭头）、`turn`（认知转折）。
+- `layers`：`columns`（1–3 栏并列分支）、`boundary`（恰好 2 栏：先内部，后共享边界/过程）。
+- `annotation`：`note`（常规旁注）或 `exception`（仅确有跨步优先例外规则时使用）。
+- `insight`：本图的有范围判断。所有文本均为纯文本（不写 HTML/Markdown 强调），有嵌套 `depth` 时须把父条件写进可见文字，不能只靠缩进暗示。
 
-- chain：nodes 的字段为 text，可用 highlight / muted。札记 layout 为 stack、opposition 或 turn。opposition 正好三个节点，分别是左侧、关系词、右侧；不自动补因果箭头。
-- layers：items 的字段为 name、desc。札记 layout 为 columns 或 boundary。columns 为1–3栏；boundary 正好两栏，先内部、后共享过程。
-- annotation：text。札记 layout 为 note 或 exception。例外块只在确有优先规则时使用。
-- insight：text，当前图的有范围判断。札记里的所有文本都是纯文本，可用换行；不要嵌入HTML或Markdown标记。
-- 每块可声明 depth 0–2，表示局部嵌套。父条件必须写在可见文字中，不能只靠缩进表达。
+## 单图 vs 总览＋局部
 
-保留四类步骤；insight 使用纯文本，旧HTML强调必须迁成可见原文，不能隐藏或执行。不要根据节点数量或题目文字猜布局。
-
-## 渲染纪律
-
-1080px宽，自适应高度；正文44px、旁注42px、标题60px。360px图宽下正文约14.7px。保持干净纸面、受控宋体、低面积强调与细线。tone/design只改色，不改关系或字体。不要为了减少高度缩字。必须经过 schema、renderer、截图、check-output、实际PNG查看、review及本地交付。
+- **默认单图**：关系能在一张内连续读完时保持单图，不因长条件或三分支机械拆分。用户指定单张且确实装不下时报告冲突，不静默拆分。
+- **何时拆图（`note_page`）**：当共享例外覆盖多阶段、存在跨层回跳或主要用于按问题选路查阅时，拆为同一 Visual Job 内的多个 whiteboard outputs（恰好 1 张 `overview` + 若干 `detail`）。按“能否独立回答一个问题”而非像素高度拆分。
+- **可读性边界**：`overview` 只负责选路与异常优先级，不重复局部细节；`detail` 须自包含入口、停止条件与恢复出口，不把不存在的编号写进正文。审核须在 360px 宽度下核对跨页跳转与实际 PNG。

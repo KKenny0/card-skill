@@ -2,11 +2,11 @@
 
 Long now uses Long-page Notes as its default and sole style: continuous prose, light marginal notes, two heading levels, and explicitly declared same-source quotation groups. Original text and attribution remain intact; adjacency alone never merges quotations.
 
-Confirmed modes now have one supported personal style each. Covers use Paper Wilderness only; Poster retains all content blocks under field-notes. Old style contracts require migration; see [migration guide](references/personal-style-migration.md).
+Confirmed modes now have one supported personal style each. Covers use Paper Wilderness only; Poster retains all content blocks under field-notes. Old style contracts require migration at runtime.
 
 <h1 align="center">card-skill</h1>
 
-New article-diagram requests default to six personal, browser-measured relationship layouts. See [contracts, fit limits and splitting rules](references/article-diagram-personal.md). Old formula and family contracts require replanning.
+New article-diagram requests default to six personal, browser-measured relationship layouts. See [contracts, fit limits and splitting rules](references/mode-article-diagram.md). Old formula and family contracts require replanning.
 
 <p align="center"><strong>Turn articles, ideas, and arguments into publish-ready visual cards.</strong></p>
 
@@ -54,17 +54,17 @@ Nine confirmed personal styles share paper, typography, and restrained accents. 
 
 | Mode | Sole style | Reading task |
 |---|---|---|
-| cover / editorial-image | [Paper Wilderness](references/cover-paper-wilderness.md) | Recognize the series; distinguish topics through imagery |
-| poster | [Personal field notes](references/poster-field-notes.md) | Group meaning before pagination on fixed 3:4 pages |
-| article-diagram | [Personal relations](references/article-diagram-personal.md) | Explain content through six relationship layouts |
-| whiteboard | [Reasoning notes](references/whiteboard-reasoning-notes.md) | Follow boundaries, turns, and exceptions; split into overview and details when needed |
-| sketchnote | [Wandering notes](references/sketchnote-wandering-notes.md) | Let imagery evolve with the reading rhythm |
+| cover / editorial-image | [Paper Wilderness](references/mode-editorial-image.md) | Recognize the series; distinguish topics through imagery |
+| poster | [Personal field notes](references/mode-poster.md) | Group meaning before pagination on fixed 3:4 pages |
+| article-diagram | [Personal relations](references/mode-article-diagram.md) | Explain content through six relationship layouts |
+| whiteboard | [Reasoning notes](references/mode-whiteboard.md) | Follow boundaries, turns, and exceptions; split into overview and details when needed |
+| sketchnote | [Wandering notes](references/mode-sketchnote.md) | Let imagery evolve with the reading rhythm |
 | big | [A Momentary Note](references/mode-big.md) | One reading accent and semantic pauses, preserving the complete phrase |
 | long | [Long-page Notes](references/mode-long.md) | Continuous prose, marginal notes, heading levels and explicit quotation groups |
 | infograph | [Comparison notes](references/mode-infograph.md) | Compare dimensions and metric scopes; keep conditions visible across single or grouped pages |
 | comic | [Moment notes](references/mode-comic.md) | Actions and camera distance carry the turn; words retain context and boundaries |
 
-<sub>All showcase images are rebuilt from repository contracts through the production renderer. Open the full samples for detail. See the <a href="references/personal-style-migration.md">migration guide</a> for retired styles.</sub>
+<sub>All showcase images are rebuilt from repository contracts through the production renderer. Open the full samples for detail.</sub>
 
 ## Supported formats
 
@@ -82,7 +82,7 @@ You don't need to memorize mode names—describe what you want to publish in nat
 | Narrative & conflict | `comic` | Studio | Step-by-step conflict, turn, or before/after stories | [Docs](references/mode-comic.md) |
 | Personal reflections | `sketchnote` | Studio | Warm, notebook-style visual notes | [Docs](references/mode-sketchnote.md) |
 
-New sketchnote requests default to `variant: "wandering-notes"`: shared typography and spacing with source-driven metaphor changes, reading rhythm, and semantic Chinese line breaks. It remains a Studio composition; omitted variants also load wandering notes. [Rules and examples](references/sketchnote-wandering-notes.md).
+New sketchnote requests default to `variant: "wandering-notes"`: shared typography and spacing with source-driven metaphor changes, reading rhythm, and semantic Chinese line breaks. It remains a Studio composition; omitted variants also load wandering notes. [Rules and examples](references/mode-sketchnote.md).
 
 > **Stable vs. Studio:**
 > - **Stable modes** use deterministic built-in templates—fast, consistent, and ideal for batch generation.
@@ -149,7 +149,7 @@ Turn the article below into a WeChat cover image. Do not restate it as a summary
 
 **Paper Wilderness — the only cover series**
 
-Every cover request uses large headlines, paper terrain and the red trail marker, with imagery based on the article. The renderer loads the shared layout. Suitable artwork or an available image-generation tool is required; no generic motif fallback. Only the verified wechat-cover ratio is supported for now. Square adaptation is not yet available. Branding is opt-in. [Series workflow](references/cover-paper-wilderness.md).
+Every cover request uses large headlines, paper terrain and the red trail marker, with imagery based on the article. The renderer loads the shared layout. Suitable artwork or an available image-generation tool is required; no generic motif fallback. Only the verified wechat-cover ratio is supported for now. Square adaptation is not yet available. Branding is opt-in. [Series workflow](references/mode-editorial-image.md).
 
 **In-article diagram / personal relation layouts**
 ```text

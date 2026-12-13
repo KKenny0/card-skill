@@ -1,80 +1,27 @@
-# Open-source tool routing
+# 开源工具与仓库路由适配器
 
-Use this adapter when a requested PNG visual uses an open-source repository, release page, README, documentation, screenshots, commands, or benchmarks as evidence. Examples include 开源工具介绍配图、工具推荐卡片、系列海报、GitHub 项目介绍插画、安装/工作流卡片 and carousel planning. Merely analyzing a repository or editing its README does not activate this adapter.
+用于将开源仓库、Release、README、命令行文档、界面截图或基准测试转为 PNG 卡片；仅分析代码或改写 README 不触发本技能。先读 [source-material](source-material.md)。
 
-Read `references/source-material.md` first. This adapter selects evidence responsibilities and narrative shape; it does not add a renderer mode or let the renderer access GitHub.
+## 1. 原型识别与口吻
 
-## 1. Evidence profile
+| 原型 | 典型结构角色 | 默认口吻 |
+|---|---|---|
+| `launch` | judgment → evidence → capability → case（需 ≥3 类强现时证据才用 4 卡） | `editorial` |
+| `cli` | problem/input → command/control → output/use | `documentary` |
+| `ui-product` | scenario → interface-proof → workflow → result | `editorial` / `documentary` |
+| `library-api` | contract → minimal-example → integration-boundary | `documentary` |
+| `research-benchmark` | claim → data → caveat | `documentary` |
+| `infra-system` | boundary → components → operational-consequence | `documentary` |
 
-Classify the source as one archetype:
+CLI / 库 / 基础设施默认用纪录片口吻（说清输入、命令、输出、适用边界），不用空洞口号掩盖缺失证据。Landing hero 图不能替代能力证明；star 数、性能与版本声明须有当前主证据。
 
-- `launch`: a release with several different kinds of strong evidence;
-- `cli`: input, exact command/control, and inspectable output;
-- `ui-product`: scenario, current interface proof, workflow, and result;
-- `library-api`: public contract, minimal example, and integration boundary;
-- `research-benchmark`: claim, primary data, and caveat;
-- `infra-system`: system boundary, components, and operational consequence.
+## 2. 自适应卡数与证据过滤
 
-Choose `copy_register: editorial` only for evidence-rich launch material. CLI, library/API, and infrastructure default to `documentary`: answer what goes in, what executes, what comes out, and where it fits. Do not replace missing evidence with abstract value slogans.
+- **按独立当前主证据职责决定张数**：1 个职责 → 1 张；2 → 2 张；3 → 3 张；≥ 4 → 至多 4 张。不同时叠发“单卡+总览+系列”，不重复同一结论/截图凑数；用户指定张数但证据不足时，交付不重复上限并报告缺口。
+- **时效复核**：核对可见产品名与当前官方文档一致，淘汰旧名/历史过期截图（如保留在 `source_units` 中须标为 `stale`/`unusable` 并写原因，禁止被任何 artifact 或 card 引用）。命令须逐字保留包名、参数与版本限定符。
 
-## 2. Adaptive artifact count
+## 3. Poster 规划建议
 
-Count independent current primary evidence responsibilities, not files or screenshots:
-
-- one responsibility → one focused card;
-- two → two cards;
-- three → three cards;
-- four or more → at most four cards.
-
-Do not automatically generate a focused card, overview, and series together. Do not repeat a hero, diagram, screenshot, command, or conclusion to reach a target count. If the user fixes the count, honor it only while evidence remains distinct; otherwise deliver the maximum non-repeating set and state the gap.
-
-## 3. Story patterns
-
-| Archetype | Default artifact roles |
-|---|---|
-| `launch` | judgment → evidence → capability → case |
-| `cli` | problem/input → command/control → output/use |
-| `ui-product` | scenario → interface-proof → workflow → result |
-| `library-api` | contract → minimal-example → integration-boundary |
-| `research-benchmark` | claim → data → caveat |
-| `infra-system` | boundary → components → operational-consequence |
-
-Use the four-part launch pattern only when at least three different evidence kinds are strong and current. A project landing-page hero is not proof of a capability. Stars, downloads, compatibility, performance, and version claims require current primary evidence.
-
-## 4. Freshness and exactness
-
-Before assigning evidence to an artifact, confirm:
-
-- the visible product name matches the current project;
-- current official docs still support the UI, command, or output format;
-- the item is not deprecated branding or an unexplained historical version;
-- unknown freshness is never primary evidence.
-
-Put rejected items in the evidence inventory with a reason. Preserve install and invocation commands verbatim, including package names, flags, and version qualifiers.
-
-## 5. Visual planning
-
-Use one Visual Job v3 artifact plan per card and bind it to its unique source unit IDs. A multi-card poster should normally be one poster output with multiple cards so page numbering, title scale, source placement, and series rhythm share one renderer contract.
-
-In poster cards, write headings as compact editorial labels rather than complete clauses. Prefer one balanced line; if a heading could leave a one- or two-word orphan, shorten it and move the full claim into paragraph, highlight, or data content.
-
-Plan content geometry from the evidence role:
-
-- interface or output evidence may occupy a poster `media` field with an explicit absolute local PNG/JPEG/WebP path, accessible `alt`, and optional visible `caption`;
-- a command needs a typographic command surface, not a decorative terminal screenshot; in `poster`, use supported body elements such as `data_row`, `heading`, or `paragraph` and never invent a `code` element;
-- a short process should use poster `process` with two to five bounded steps, not a complete diagram card embedded inside another card;
-- benchmark evidence needs legible data plus its scope or caveat;
-- generated illustration supports a claim but cannot become evidence for one.
-
-Keep Quiet Paper as the house style, then borrow only a restrained current source cue—accent, geometry, or content rhythm. `design_match_basis` may be `source-brand`, `content-tone`, or `neutral`; never clone another skill's templates, recipe names, assets, or CSS. The result should remain recognizably card-skill: evidence-first, editorial, paper-like, and locally reproducible.
-
-## 6. Final checks
-
-Alongside normal schema, capture, `check-output`, and Visual Review:
-
-- every artifact has a different evidence responsibility;
-- no stale/unknown/unusable source is referenced as primary;
-- exact commands are unchanged;
-- visual media has known rights and current product identity;
-- the series skeleton is consistent without forcing identical composition;
-- whitespace is intentional and content weight is balanced at thumbnail scale.
+- 多卡系列放进一个 `poster` output，共用编号与骨架；每张卡的标题作精炼短标签，完整陈述放入正文。
+- 界面/输出截图可用 `poster` `media`；可执行命令优先使用原生 `command` 块（也可配合 `data_row`/`paragraph` 交代参数说明）而不用装饰性终端截图；2–5 步短流程优先用原生 `process` 块。
+- 保持 Quiet Paper 基底，仅借用克制的当前来源色调/节奏线索，禁止克隆其他技能模板或 CSS。

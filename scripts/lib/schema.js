@@ -236,7 +236,7 @@ const SCHEMAS = {
 
 const LONG_BODY_TYPES = new Set(['paragraph', 'heading', 'highlight', 'blockquote', 'layer_card', 'section_break']);
 const WHITEBOARD_STEP_TYPES = new Set(['chain', 'annotation', 'layers', 'insight']);
-const POSTER_BODY_TYPES = new Set(['paragraph', 'heading', 'highlight', 'items', 'data_row', 'divider', 'reading_unit', 'media', 'process']);
+const POSTER_BODY_TYPES = new Set(['paragraph', 'heading', 'highlight', 'command', 'items', 'data_row', 'divider', 'reading_unit', 'media', 'process']);
 const POSTER_VARIANTS = new Set(['field-notes']);
 const POSTER_MAX_CARDS = 20;
 const POSTER_MAX_BODY_ELEMENTS = 24;
@@ -305,7 +305,7 @@ function hasPosterContent(body) {
     if (el.type === 'data_row') return hasText(el.key) && hasText(el.value);
     if (el.type === 'media') return hasText(el.path) && hasText(el.alt);
     if (el.type === 'process') return Array.isArray(el.steps) && el.steps.some(step => hasText(step?.title));
-    if (['paragraph', 'heading', 'highlight'].includes(el.type)) {
+    if (['paragraph', 'heading', 'highlight', 'command'].includes(el.type)) {
       return hasText(el.text);
     }
     return false;
@@ -527,8 +527,12 @@ function validate(input, { checkLocalFiles = true } = {}) {
               if (typeof e.text !== 'string' || !e.text.trim() || e.text.length > 500) errors.push(`cards[${i}].body[${j}].entries[${k}].text must be a non-empty string of at most 500 characters`);
             });
           }
-          if (['paragraph', 'heading', 'highlight'].includes(el.type)) {
-            const maximum = el.type === 'heading' ? 240 : (el.type === 'highlight' ? 600 : 1200);
+          if (['paragraph', 'heading', 'highlight', 'command'].includes(el.type)) {
+            if (el.type === 'command') {
+              const allowed = new Set(['type', 'text']);
+              for (const key of Object.keys(el)) if (!allowed.has(key)) errors.push(`cards[${i}].body[${j}]: unknown command field "${key}"`);
+            }
+            const maximum = el.type === 'heading' ? 240 : (el.type === 'highlight' || el.type === 'command' ? 600 : 1200);
             if (typeof el.text !== 'string' || !el.text.trim() || el.text.length > maximum) errors.push(`cards[${i}].body[${j}].text must be a non-empty string of at most ${maximum} characters`);
           }
           if (el.type === 'data_row') {

@@ -25,7 +25,7 @@ export function verifyLongNotes(){
   const html=path.join(dir,name+'.html');renderer.render(input,html);
   const result=spawnSync(process.execPath,[path.join(root,'scripts/check-output.mjs'),'--html',html,'--width','1080','--height','800','--fullpage','--skip-png','--json'],{encoding:'utf8'});
   assert.equal(result.status,0,name+': '+result.stdout+result.stderr);
-  const text=fs.readFileSync(html,'utf8');assert(!text.includes('grain'));assert.match(text,/font-size:54px/);
+  const text=fs.readFileSync(html,'utf8');assert(!text.includes('grain'));assert.match(text,/font-size:48px/);
  }
  const input={...fixture.rousseau,source:'可见出处',brand_name:'测试署名'};
  const texts=[];for(const tone of ['reflective','sharp','warm','technical']){const file=path.join(dir,tone+'.html');renderer.render({...input,tone},file);texts.push(fs.readFileSync(file,'utf8').replace(/:root\{[^}]*\}/,''));}

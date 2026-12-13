@@ -205,7 +205,6 @@ assert.equal(validateVisualJob(wrongTaxonomy).valid, true, validateVisualJob(wro
 assert.equal(validateVisualJob(v3Job()).valid, true, validateVisualJob(v3Job()).errors.join('\n'));
 
 // Execute the published example so documentation cannot promise an invalid pair.
-const pairSection = fs.readFileSync(path.join(ROOT, 'references/visual-job.md'), 'utf8').split('## WeChat cover pair')[1];
 const coverPair = JSON.parse(fs.readFileSync(path.join(ROOT,'evals/fixtures/retired-cover-pair.json'),'utf8'));
 assert.equal(validateVisualJob(coverPair).valid, false, validateVisualJob(coverPair).errors.join('\n'));
 const jobSchema = JSON.parse(fs.readFileSync(path.join(ROOT, 'schemas/visual-job.json'), 'utf8'));
@@ -503,6 +502,35 @@ const cssOnlyCommand = v3Job({
   }],
 });
 assert.match(validateVisualJob(cssOnlyCommand).errors.join('\n'), /cannot bind exact command or quote evidence to a renderer/, 'Studio CSS cannot be trusted as an exact-evidence visibility surface');
+
+const posterCommandBlockJob = v3Job({
+  publish_target: 'social-series',
+  source_units: [{ id: 'cmd', excerpt: 'npm run lint && npm test', evidence: { kind: 'command', strength: 'primary', freshness: 'current' } }],
+  decision: { mode: 'poster', tier: 'stable', selection_source: 'user-override', reason: 'Poster command block exact evidence test.' },
+  outputs: [{
+    id: 'command-series',
+    artifacts: [{
+      artifact_index: 1,
+      id: 'command-card',
+      basename: 'command-card.png',
+      role: 'command',
+      source_unit_ids: ['cmd'],
+      transformation: 'preserve',
+      visual_plan: visualPlan(),
+    }],
+    render_contract: {
+      mode: 'poster',
+      title: '可执行门禁命令',
+      cards: [{
+        body: [
+          { type: 'command', text: 'npm run lint && npm test' },
+          { type: 'paragraph', text: '把规则写进提交前门禁。' },
+        ],
+      }],
+    },
+  }],
+});
+assert.equal(validateVisualJob(posterCommandBlockJob).valid, true, validateVisualJob(posterCommandBlockJob).errors.join('\n'));
 
 const typeOnlyExactQuote = v3Job({
   publish_target: 'long-read',

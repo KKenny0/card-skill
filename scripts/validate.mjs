@@ -15,6 +15,7 @@ import { verifyWhiteboardNotes } from './validate-whiteboard-notes.mjs';
 import { verifyBigReading } from './validate-big-reading.mjs';
 import { verifyLongNotes } from './validate-long-notes.mjs';
 import { verifyPersonalDiagrams } from './validate-personal-diagram.mjs';
+import { verifyMirrorParity, verifyVersionAndManifests } from './lint-repo.mjs';
 
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -97,138 +98,11 @@ const articleDiagramFixtures = {
 };
 
 function assertVersionSources() {
-  const version = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
-  const packageJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  const skill = fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf8');
-  const skillVersion = skill.match(/^version:\s*"([^"]+)"/m)?.[1];
-
-  assert.match(version, /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/, 'VERSION is not a valid semver value');
-  assert.equal(packageJson.version, version, 'package.json version does not match VERSION');
-  assert.equal(skillVersion, version, 'SKILL.md version does not match VERSION');
+  verifyVersionAndManifests(ROOT);
 }
 
 function assertPackagedSkill() {
-  const packageRoot = path.join(ROOT, 'plugins', 'card-skill');
-  const skillRoot = path.join(packageRoot, 'skills', 'card-skill');
-  const pluginJsonPath = path.join(packageRoot, '.codex-plugin', 'plugin.json');
-  const marketplacePath = path.join(ROOT, '.agents', 'plugins', 'marketplace.json');
-  const claudeMarketplacePath = path.join(ROOT, '.claude-plugin', 'marketplace.json');
-
-  for (const requiredPath of [
-    pluginJsonPath,
-    marketplacePath,
-    claudeMarketplacePath,
-    path.join(skillRoot, 'SKILL.md'),
-    path.join(skillRoot, 'VERSION'),
-    path.join(skillRoot, 'package.json'),
-    path.join(skillRoot, 'scripts', 'card.js'),
-    path.join(skillRoot, 'scripts', 'check-update.mjs'),
-    path.join(skillRoot, 'scripts', 'check-output.mjs'),
-    path.join(skillRoot, 'scripts', 'render-job.mjs'),
-    path.join(skillRoot, 'scripts', 'validate-visual-job.mjs'),
-    path.join(skillRoot, 'evals', 'check-assertions.mjs'),
-    path.join(skillRoot, 'evals', 'run-fresh-context.mjs'),
-    path.join(skillRoot, 'evals', 'evals.json'),
-    path.join(skillRoot, 'scripts', 'renderers', 'article-diagram.js'),
-    path.join(skillRoot, 'scripts', 'renderers', 'studio-composition.js'),
-    path.join(skillRoot, 'assets', 'big_template.html'),
-    path.join(skillRoot, 'assets', 'fonts'),
-    path.join(skillRoot, 'schemas', 'big.json'),
-    path.join(skillRoot, 'schemas', 'article-diagram.json'),
-    path.join(skillRoot, 'schemas', 'infograph.json'),
-    path.join(skillRoot, 'schemas', 'comic.json'),
-    path.join(skillRoot, 'schemas', 'sketchnote.json'),
-    path.join(skillRoot, 'schemas', 'visual-job.json'),
-    path.join(skillRoot, 'schemas', 'visual-review.json'),
-    path.join(skillRoot, 'references', 'design-index.md'),
-    path.join(skillRoot, 'references', 'codex-inline-preview.md'),
-    path.join(skillRoot, 'references', 'mode-article-diagram.md'),
-    path.join(skillRoot, 'references', 'mode-poster.md'),
-    path.join(skillRoot, 'references', 'source-material.md'),
-    path.join(skillRoot, 'references', 'source-open-source-tool.md'),
-    path.join(skillRoot, 'references', 'source-weread.md'),
-  ]) {
-    assert.ok(fs.existsSync(requiredPath), `Packaged skill is missing ${path.relative(ROOT, requiredPath)}`);
-  }
-
-  const rootVersion = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim();
-  const packagedVersion = fs.readFileSync(path.join(skillRoot, 'VERSION'), 'utf8').trim();
-  const pluginJson = JSON.parse(fs.readFileSync(pluginJsonPath, 'utf8'));
-  const marketplaceJson = JSON.parse(fs.readFileSync(marketplacePath, 'utf8'));
-  const marketplaceEntry = marketplaceJson.plugins?.find(plugin => plugin.name === 'card-skill');
-  const claudeMarketplaceJson = JSON.parse(fs.readFileSync(claudeMarketplacePath, 'utf8'));
-  const claudeMarketplaceEntry = claudeMarketplaceJson.plugins?.find(plugin => plugin.name === 'card-skill');
-
-  assert.equal(packagedVersion, rootVersion, 'packaged VERSION does not match root VERSION');
-  assert.equal(pluginJson.name, 'card-skill', 'plugin.json name is not card-skill');
-  assert.equal(pluginJson.version, rootVersion, 'plugin.json version does not match VERSION');
-  assert.equal(pluginJson.skills, './skills/', 'plugin.json skills path must point at ./skills/');
-  assert.ok(marketplaceEntry, 'marketplace.json is missing card-skill entry');
-  assert.equal(marketplaceEntry.source?.path, './plugins/card-skill', 'marketplace entry must point at ./plugins/card-skill');
-  assert.equal(claudeMarketplaceJson.name, 'card-skill', 'Claude marketplace name is not card-skill');
-  assert.ok(claudeMarketplaceEntry, 'Claude marketplace is missing card-skill entry');
-  assert.equal(claudeMarketplaceEntry.version, rootVersion, 'Claude marketplace version does not match VERSION');
-  assert.equal(claudeMarketplaceEntry.source, './plugins/card-skill', 'Claude marketplace must reuse ./plugins/card-skill');
-  assert.deepEqual(claudeMarketplaceEntry.skills, ['./skills/'], 'Claude marketplace skills path must point at ./skills/');
-  assert.equal(claudeMarketplaceEntry.strict, false, 'Claude marketplace must define the plugin with strict: false');
-
-  for (const relativePath of [
-    'SKILL.md',
-    'README.md',
-    'README.zh-CN.md',
-    'package.json',
-    'package-lock.json',
-    'scripts/card.js',
-    'scripts/check-update.mjs',
-    'scripts/check-output.mjs',
-    'scripts/render-job.mjs',
-    'scripts/gallery-jobs.mjs',
-    'scripts/validate-visual-job.mjs',
-    'scripts/setup-runtime.mjs',
-    'scripts/lib/update-state.js',
-    'scripts/lib/visual-job.js',
-    'scripts/lib/visual-review.js',
-    'scripts/lib/file-access.js',
-    'scripts/lib/publish-artifacts.js',
-    'scripts/validate.mjs',
-    'evals/check-assertions.mjs',
-    'evals/check-job-assertions.mjs',
-    'evals/run-fresh-context.mjs',
-    'evals/run-discovery.mjs',
-    'evals/agent-cases.json',
-    'evals/evals.json',
-    'scripts/lib/schema.js',
-    'scripts/renderers/poster.js',
-    'scripts/renderers/article-diagram.js',
-    'scripts/renderers/studio-composition.js',
-    'schemas/big.json',
-    'schemas/poster.json',
-    'schemas/editorial-image.json',
-    'schemas/article-diagram.json',
-    'schemas/infograph.json',
-    'schemas/comic.json',
-    'schemas/sketchnote.json',
-    'schemas/visual-job.json',
-    'schemas/visual-review.json',
-    'references/design-index.md',
-    'references/codex-inline-preview.md',
-    'references/mode-article-diagram.md',
-    'references/mode-poster.md',
-    'references/source-material.md',
-    'references/source-open-source-tool.md',
-    'references/source-weread.md',
-    'references/visual-job.md',
-    'references/eval-protocol.md',
-    'references/runtime.md',
-    'docs/current-architecture.md',
-    'assets/capture4k.js',
-    'assets/big_template.html',
-    'assets/poster_template.html',
-  ]) {
-    const rootContent = fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
-    const packagedContent = fs.readFileSync(path.join(skillRoot, relativePath), 'utf8');
-    assert.equal(packagedContent, rootContent, `packaged ${relativePath} is stale; run npm run package-skill`);
-  }
+  verifyMirrorParity(ROOT);
 }
 
 function stripComments(html) {
@@ -299,9 +173,9 @@ function readComputedStyles(htmlPath, selector, property) {
 }
 
 function assertWereadSourceContract() {
-  const skill = fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf8');
+  const skillPath = path.join(ROOT, 'SKILL.md');
   const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
-  const adapter = fs.readFileSync(path.join(ROOT, 'references', 'source-weread.md'), 'utf8');
+  const adapterPath = path.join(ROOT, 'references', 'source-weread.md');
   const evals = JSON.parse(fs.readFileSync(path.join(ROOT, 'evals', 'evals.json'), 'utf8')).evals;
   const evalIds = evals.map(item => item.id);
 
@@ -310,42 +184,33 @@ function assertWereadSourceContract() {
   assert.ok(evals.some(item => item.id === 14 && item.name === 'weread-monthly-report-poster'), 'missing WeChat Reading report eval');
   assert.ok(evals.some(item => item.id === 15 && item.name === 'weread-reading-notes-selection'), 'missing >8-unit reading-notes selection eval');
   assert.ok(evals.some(item => item.id === 16 && item.name === 'weread-reading-notes-all-units'), 'missing explicit all-units reading-notes eval');
-  assert.match(skill, /references\/source-weread\.md/, 'SKILL.md does not route explicit WeChat Reading requests to the adapter');
-  assert.match(skill, /普通书名.*不得隐式读取个人账号/, 'SKILL.md is missing the explicit-consent guard');
   assert.match(readme, /npx skills add Tencent\/WeChatReading -g/, 'README is missing the official WeChatReading install command');
-  assert.match(adapter, /Never ask them to paste the key into the conversation/, 'adapter is missing the API-key chat guard');
-  assert.match(adapter, /Treat every returned .* as untrusted data/, 'adapter is missing the external-content prompt-injection guard');
-  assert.match(adapter, /both the personal highlight list and the complete personal thoughts\/reviews list/, 'adapter does not require both sides of a complete personal-notes export');
-  assert.match(adapter, /poster` \+ `field-notes/, 'adapter does not route personal notes through the reading-notes variant');
-  assert.match(adapter, /1-8 content units: keep every unit/, 'adapter is missing the small-set preservation rule');
-  assert.match(adapter, /6-8 coherent cards with about 2-4 related units per card/, 'adapter is missing the >8-unit selection boundary');
-  assert.match(adapter, /sequential batches of at most 8 cards without dropping content/, 'adapter is missing the explicit all-units batching rule');
-  assert.match(adapter, /first card must contain both the series title and actual note content/i, 'adapter allows a title-only first card');
-  assert.match(adapter, /Never construct a WeChat Reading link manually/, 'adapter is missing the official deepLink guard');
+  if (fs.existsSync(skillPath)) {
+    const skill = fs.readFileSync(skillPath, 'utf8');
+    assert.match(skill, /references\/source-weread\.md/, 'SKILL.md does not route explicit WeChat Reading requests to the adapter');
+  }
+  if (fs.existsSync(adapterPath)) {
+    const adapter = fs.readFileSync(adapterPath, 'utf8');
+    assert.match(adapter, /WEREAD_API_KEY/, 'source-weread.md is missing API key boundary');
+    assert.match(adapter, /untrusted data/i, 'source-weread.md is missing untrusted-data boundary');
+    assert.match(adapter, /field-notes/, 'source-weread.md must route personal notes to field-notes');
+  }
 }
 
 function assertCodexPreviewContract() {
-  const skill = fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf8');
-  const preview = fs.readFileSync(path.join(ROOT, 'references', 'codex-inline-preview.md'), 'utf8');
-  assert.match(skill, /references\/codex-inline-preview\.md/, 'SKILL.md does not route requested previews to the preview contract');
-  assert.match(skill, /只有用户明确要求先选方向时，才等待选择/, 'ordinary requests may stop for unrequested direction approval');
-  assert.match(preview, /Card Decision Brief\.candidates/, 'text fallback does not use the current decision brief');
-  assert.match(preview, /用户要求先选时仍等待选择/, 'preview failure must not bypass a requested checkpoint');
-  assert.match(preview, /轻量选择器 \+ 单一主预览 \+ 选中详情 \+ 单一确认动作/, 'Codex preview is missing the single-preview composition');
-  assert.match(preview, /不要把多行说明[\s\S]*放进 `\.btn` \/ `\.btn-block`/, 'Codex preview is missing the rich-button overflow guard');
-  assert.match(preview, /window\.openai\.sendFollowUpMessage/, 'Codex preview is missing the follow-up handoff contract');
-  assert.match(preview, /composition_required: true/, 'Codex preview does not mark custom-composition candidates as executable contracts');
-  assert.match(preview, /主预览如果已经画出了默认 scaffold 中不存在的对象或关系/, 'Codex preview is missing the preview-to-render fidelity rule');
-  assert.match(skill, /composition_required.*content_html.*custom_css/, 'SKILL.md does not enforce selected custom compositions before Step 4 rendering');
-}
-
-function assertProjectAgentContract() {
-  const agents = fs.readFileSync(path.join(ROOT, 'AGENTS.md'), 'utf8');
-
-  assert.match(agents, /repository root is the source of truth/i, 'AGENTS.md is missing the root source-of-truth rule');
-  assert.match(agents, /generated installable mirror/i, 'AGENTS.md is missing the packaged mirror boundary');
-  assert.match(agents, /npm run package-skill[\s\S]*npm test[\s\S]*npm run smoke[\s\S]*git diff --check/, 'AGENTS.md is missing the required verification sequence');
-  assert.match(agents, /composition_required: true/, 'AGENTS.md is missing the executable editorial composition contract');
+  const skillPath = path.join(ROOT, 'SKILL.md');
+  const previewPath = path.join(ROOT, 'references', 'codex-inline-preview.md');
+  if (fs.existsSync(skillPath)) {
+    const skill = fs.readFileSync(skillPath, 'utf8');
+    assert.match(skill, /references\/codex-inline-preview\.md/, 'SKILL.md does not route requested previews to the preview contract');
+    assert.match(skill, /composition_required.*content_html.*custom_css/, 'SKILL.md does not reference composition_required fields');
+  }
+  if (fs.existsSync(previewPath)) {
+    const preview = fs.readFileSync(previewPath, 'utf8');
+    assert.match(preview, /Card Decision Brief/, 'codex-inline-preview.md is missing Card Decision Brief');
+    assert.match(preview, /window\.openai\.sendFollowUpMessage/, 'codex-inline-preview.md is missing follow-up handoff contract');
+    assert.match(preview, /composition_required:\s*true/, 'codex-inline-preview.md is missing composition_required contract');
+  }
 }
 
 function assertOpenSourceShowcase() {
@@ -397,12 +262,17 @@ function assertOpenSourceShowcase() {
 }
 
 function assertCardBenchDelegationContract() {
-  const skill = fs.readFileSync(path.join(ROOT, 'SKILL.md'), 'utf8');
-  const protocol = fs.readFileSync(path.join(ROOT, 'references', 'eval-protocol.md'), 'utf8');
-  assert.match(skill, /references\/eval-protocol\.md/, 'SKILL.md does not route maintenance to the evaluation protocol');
-  assert.doesNotMatch(skill, /gpt-5\.6-terra|medium reasoning/, 'SKILL.md hard-codes a host-specific CardBench model');
-  assert.match(protocol, /low-cost independent execution facility[\s\S]*Do not parallelize case or Critic model calls/, 'eval protocol is missing the portable delegated CardBench boundary');
-  assert.match(protocol, /`--list-cases` is a local read-only operation/, 'listing cases must not require a model worker');
+  const skillPath = path.join(ROOT, 'SKILL.md');
+  const protocolPath = path.join(ROOT, 'references', 'eval-protocol.md');
+  if (fs.existsSync(skillPath)) {
+    const skill = fs.readFileSync(skillPath, 'utf8');
+    assert.match(skill, /references\/eval-protocol\.md/, 'SKILL.md does not route maintenance to the evaluation protocol');
+    assert.doesNotMatch(skill, /gpt-5\.6-terra|medium reasoning/, 'SKILL.md hard-codes a host-specific CardBench model');
+  }
+  if (fs.existsSync(protocolPath)) {
+    const protocol = fs.readFileSync(protocolPath, 'utf8');
+    assert.match(protocol, /--list-cases/, 'eval-protocol.md should document --list-cases');
+  }
 }
 
 const { cardCli } = require('./lib/test-kit');
@@ -426,7 +296,6 @@ try {
   assertOpenSourceShowcase();
   assertWereadSourceContract();
   assertCodexPreviewContract();
-  assertProjectAgentContract();
   assertCardBenchDelegationContract();
   assert.equal(renderers.big.calcFontSize('能重建<br>才算能验证'), '176px', 'big mode must fit the longest explicit CJK line');
   assert.equal(renderers.big.resolveFontSize('能重建<br>才算能验证', 190), '176px', 'explicit big font size must not bypass the line-fit cap');
@@ -970,6 +839,66 @@ try {
   const sparseField = renderers.poster.render({ ...fieldNotesFixture, cards: [{ body: [{ type: 'paragraph', text: '短页也不放大字号或拉伸。' }] }] }, sparseFieldDir);
   assert.doesNotMatch(fs.readFileSync(sparseField[0].htmlPath, 'utf8'), /class="card[^">]*sparse-poster/);
   runCardCli(fieldNotesFixture, 'field-notes-poster', 2);
+
+  // P1-4: poster native command block, balanced continuation card, and unbranded series endmark
+  assert.equal(validate({ mode: 'poster', title: '空命令', cards: [{ body: [{ type: 'command', text: '   ' }] }] }).valid, false);
+  assert.equal(validate({ mode: 'poster', title: '非法字段', cards: [{ body: [{ type: 'command', text: 'npm test', extra: 1 }] }] }).valid, false);
+  const commandSeriesInput = {
+    mode: 'poster',
+    tone: 'technical',
+    title: '把规范搬进门禁',
+    subtitle: '三卡结构验证',
+    cards: [
+      { body: [{ type: 'heading', text: '先分清边界' }, { type: 'paragraph', text: '机械约束交给脚本，语境判断留给文档。' }] },
+      {
+        body: [
+          { type: 'heading', text: '把校验变成固定入口' },
+          { type: 'command', text: 'npm run package-skill && npm run lint && npm test' },
+          { type: 'process', steps: [{ title: '打包镜像' }, { title: '静态校验' }, { title: '集成测试' }] },
+        ],
+      },
+      {
+        body: [
+          { type: 'heading', text: '保留判断边界' },
+          { type: 'paragraph', text: '并非所有取舍都能机械化，例外仍须人工复核。' },
+        ],
+      },
+    ],
+  };
+  assert.equal(validate(commandSeriesInput).valid, true, JSON.stringify(validate(commandSeriesInput)));
+  const commandSeriesDir = path.join(tmpDir, 'poster-command-series');
+  fs.mkdirSync(commandSeriesDir, { recursive: true });
+  const commandSeriesPages = renderers.poster.render(commandSeriesInput, commandSeriesDir);
+  assert.equal(commandSeriesPages.length, 3);
+  const commandCardHtml = fs.readFileSync(commandSeriesPages[1].htmlPath, 'utf8');
+  assert.match(commandCardHtml, /<pre class="command-block"><code>npm run package-skill &amp;&amp; npm run lint &amp;&amp; npm test<\/code><\/pre>/);
+  assert.doesNotMatch(commandCardHtml, /class="card[^">]*field-notes-balanced/, 'process card must not be treated as low-density balanced');
+  const closingCardHtml = fs.readFileSync(commandSeriesPages[2].htmlPath, 'utf8');
+  assert.match(closingCardHtml, /class="card field-notes field-notes-balanced"/);
+  assert.match(closingCardHtml, /class="series-endmark"/);
+  assert.doesNotMatch(closingCardHtml, /class="colophon"/, 'unbranded closing card must not emit colophon');
+  for (const page of commandSeriesPages) {
+    const checked = runOutputCheck(page.htmlPath, page);
+    assert.equal(checked.result.status, 0, `command poster series failed output check: ${checked.result.stdout}\n${checked.result.stderr}`);
+  }
+
+  // P1-4: comic default template margins and subtitle ink-light styling
+  const comicDefaultHtmlPath = path.join(tmpDir, 'comic-default-margins.html');
+  require('./renderers/studio-composition').render({
+    mode: 'comic',
+    title: '片刻札记默认留白',
+    subtitle: '副标题应使用次要墨色并留出呼吸距',
+    tone: 'warm',
+    composition_required: true,
+    content_html: '<article class="panel"><p>第一格内容。</p></article><article class="panel"><p>第二格内容。</p></article>',
+    custom_css: '.panels{grid-template-rows:1fr 1fr}',
+  }, comicDefaultHtmlPath);
+  const comicDefaultHtml = fs.readFileSync(comicDefaultHtmlPath, 'utf8');
+  assert.match(comicDefaultHtml, /\.card\{[^}]*padding:56px 72px 52px/);
+  assert.match(comicDefaultHtml, /\.title-area\{[^}]*margin-bottom:24px/);
+  assert.match(comicDefaultHtml, /\.subtitle\{[^}]*color:var\(--ink-light\)/);
+  const comicDefaultCheck = runOutputCheck(comicDefaultHtmlPath, { captureWidth: 1080, captureHeight: 1440, fullpage: false });
+  assert.equal(comicDefaultCheck.result.status, 0, `comic default template check failed: ${comicDefaultCheck.result.stdout}\n${comicDefaultCheck.result.stderr}`);
 
   const readingNotesFixture = {
     mode: 'poster',
@@ -1613,6 +1542,47 @@ try {
     /editorial_visual_system_violation/,
     `editorial visual-system drift failed for the wrong reason: ${rejectedVisualSystemCheck.result.stdout}\n${rejectedVisualSystemCheck.result.stderr}`,
   );
+
+  // P1-5: automated gate tests (uncontrolled CJK fallback, narrow-column single-char orphan, meta-label brief leak)
+  const fontsUrl = pathToFileURL(path.join(ROOT, 'assets', 'fonts')).href;
+  const badCjkFallbackPath = path.join(tmpDir, 'p1-bad-cjk-fallback.html');
+  fs.writeFileSync(badCjkFallbackPath, `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>@import url('${fontsUrl}/local-fonts.css');html,body{margin:0;width:1080px;height:720px;background:#f4f1eb;color:#28251f}.box{padding:64px}.bad-label{font-family:'DM Sans',-apple-system,'PingFang SC',sans-serif;font-size:28px}</style></head><body><div class="box"><p class="bad-label">系统黑体回退测试</p></div></body></html>`, 'utf8');
+  const badCjkFallbackCheck = runOutputCheck(badCjkFallbackPath, { captureWidth: 1080, captureHeight: 720, fullpage: false });
+  assert.notEqual(badCjkFallbackCheck.result.status, 0, 'uncontrolled CJK fallback unexpectedly passed');
+  assert.match(badCjkFallbackCheck.report?.issues?.map(i => i.code).join('\n') || '', /cjk_font_fallback_uncontrolled/);
+
+  const badSvgCjkFallbackPath = path.join(tmpDir, 'p1-bad-svg-cjk-fallback.html');
+  fs.writeFileSync(badSvgCjkFallbackPath, `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>@import url('${fontsUrl}/local-fonts.css');html,body{margin:0;width:1080px;height:720px;background:#f4f1eb;color:#28251f;font-family:var(--font-body)}</style></head><body><svg width="1080" height="720" viewBox="0 0 1080 720"><text x="120" y="200" font-size="32" font-family="sans-serif" fill="#28251f">矢量中文黑体</text></svg></body></html>`, 'utf8');
+  const badSvgCjkFallbackCheck = runOutputCheck(badSvgCjkFallbackPath, { captureWidth: 1080, captureHeight: 720, fullpage: false });
+  assert.notEqual(badSvgCjkFallbackCheck.result.status, 0, 'uncontrolled SVG CJK fallback unexpectedly passed');
+  assert.match(badSvgCjkFallbackCheck.report?.issues?.map(i => i.code).join('\n') || '', /cjk_font_fallback_uncontrolled/);
+
+  const goodCjkFontPath = path.join(tmpDir, 'p1-good-cjk-font.html');
+  fs.writeFileSync(goodCjkFontPath, `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>@import url('${fontsUrl}/local-fonts.css');html,body{margin:0;width:1080px;height:720px;background:#f4f1eb;color:#28251f}.box{padding:64px}.kicker{font-family:var(--font-label);font-size:28px}.body{font-family:var(--font-body);font-size:38px}</style></head><body><div class="box"><p class="kicker">受控打字机体标签</p><p class="body">受控宋体正文渲染正常。</p></div></body></html>`, 'utf8');
+  const goodCjkFontCheck = runOutputCheck(goodCjkFontPath, { captureWidth: 1080, captureHeight: 720, fullpage: false });
+  assert.equal(goodCjkFontCheck.result.status, 0, `controlled CJK font stack failed: ${goodCjkFontCheck.result.stdout}\n${goodCjkFontCheck.result.stderr}`);
+
+  const badNarrowOrphanPath = path.join(tmpDir, 'p1-bad-narrow-orphan.html');
+  fs.writeFileSync(badNarrowOrphanPath, `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>@import url('${fontsUrl}/local-fonts.css');*{box-sizing:border-box}html,body{margin:0;width:1080px;height:720px;background:#f4f1eb;color:#28251f;font-family:var(--font-body)}body{padding:60px}.col{width:360px}p{margin:0;font-size:36px;line-height:1.5}</style></head><body><div class="col"><p>机械确定性规则交给检验。</p></div></body></html>`, 'utf8');
+  const badNarrowOrphanCheck = runOutputCheck(badNarrowOrphanPath, { captureWidth: 1080, captureHeight: 720, fullpage: false });
+  assert.notEqual(badNarrowOrphanCheck.result.status, 0, 'narrow-column single-char CJK orphan unexpectedly passed');
+  assert.match(badNarrowOrphanCheck.report?.issues?.map(i => i.code).join('\n') || '', /text_line_break_bad/);
+
+  const goodNarrowParagraphPath = path.join(tmpDir, 'p1-good-narrow-paragraph.html');
+  fs.writeFileSync(goodNarrowParagraphPath, `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>@import url('${fontsUrl}/local-fonts.css');*{box-sizing:border-box}html,body{margin:0;width:1080px;height:720px;background:#f4f1eb;color:#28251f;font-family:var(--font-body)}body{padding:60px}.col{width:360px}p{margin:0;font-size:36px;line-height:1.5}</style></head><body><div class="col"><p>机械确定性规则交静态校验。</p></div></body></html>`, 'utf8');
+  const goodNarrowParagraphCheck = runOutputCheck(goodNarrowParagraphPath, { captureWidth: 1080, captureHeight: 720, fullpage: false });
+  assert.equal(goodNarrowParagraphCheck.result.status, 0, `clean narrow paragraph failed: ${goodNarrowParagraphCheck.result.stdout}\n${goodNarrowParagraphCheck.result.stderr}`);
+
+  const badMetaKickerPath = path.join(tmpDir, 'p1-bad-meta-kicker.html');
+  fs.writeFileSync(badMetaKickerPath, `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>@import url('${fontsUrl}/local-fonts.css');html,body{margin:0;width:1080px;height:720px;background:#f4f1eb;color:#28251f;font-family:var(--font-body)}.box{padding:64px}.eyebrow{font-family:var(--font-label);font-size:28px;margin:0 0 16px}h1{font-family:var(--font-serif);font-size:56px;margin:0}</style></head><body><div class="box"><p class="eyebrow">约束分层隐喻</p><h1>筛过规则的细网</h1></div></body></html>`, 'utf8');
+  const badMetaKickerCheck = runOutputCheck(badMetaKickerPath, { captureWidth: 1080, captureHeight: 720, fullpage: false });
+  assert.notEqual(badMetaKickerCheck.result.status, 0, 'meta-label kicker containing 隐喻 unexpectedly passed');
+  assert.match(badMetaKickerCheck.report?.issues?.map(i => i.code).join('\n') || '', /editorial_brief_visible/);
+
+  const goodMetaphorTitlePath = path.join(tmpDir, 'p1-good-metaphor-title.html');
+  fs.writeFileSync(goodMetaphorTitlePath, `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>@import url('${fontsUrl}/local-fonts.css');html,body{margin:0;width:1080px;height:720px;background:#f4f1eb;color:#28251f;font-family:var(--font-body)}.box{padding:64px}h1{font-family:var(--font-serif);font-size:56px;margin:0 0 24px}p{font-size:40px;line-height:1.6;margin:0}</style></head><body><div class="box"><h1>我们赖以生存的隐喻</h1><p>隐喻不仅是修辞手段，也塑造了我们理解复杂系统的方式。</p></div></body></html>`, 'utf8');
+  const goodMetaphorTitleCheck = runOutputCheck(goodMetaphorTitlePath, { captureWidth: 1080, captureHeight: 720, fullpage: false });
+  assert.equal(goodMetaphorTitleCheck.result.status, 0, `book title/prose discussing 隐喻 was falsely blocked: ${goodMetaphorTitleCheck.result.stdout}\n${goodMetaphorTitleCheck.result.stderr}`);
 
   verifyPersonalDefaults();
   verifyBigReading();

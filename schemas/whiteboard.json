@@ -61,6 +61,7 @@
                 "const": "chain"
               },
               "layout": {
+                "type": "string",
                 "enum": [
                   "stack",
                   "opposition",
@@ -133,6 +134,7 @@
                 "const": "layers"
               },
               "layout": {
+                "type": "string",
                 "enum": [
                   "columns",
                   "boundary"
@@ -204,6 +206,7 @@
                 "const": "annotation"
               },
               "layout": {
+                "type": "string",
                 "enum": [
                   "note",
                   "exception"
@@ -284,6 +287,7 @@
           "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
         },
         "role": {
+          "type": "string",
           "enum": [
             "overview",
             "detail"

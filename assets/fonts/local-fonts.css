@@ -3,3 +3,12 @@
 @font-face { font-family: 'DM Sans'; src: url('DMSans-Variable.ttf') format('truetype'); font-weight: 100 1000; font-style: normal; font-display: block; }
 @font-face { font-family: 'DM Serif Display'; src: url('DMSerifDisplay-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: block; }
 @font-face { font-family: 'JetBrains Mono'; src: url('JetBrainsMono-Variable.ttf') format('truetype'); font-weight: 100 800; font-style: normal; font-display: block; }
+@font-face { font-family: 'XiangcuiDengcusong'; src: url('XiangcuiDengcusong.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: block; }
+@font-face { font-family: 'XiangcuiDazijiti'; src: url('香萃打字机体 W40.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: block; }
+
+:root {
+  --font-serif: 'DM Serif Display', 'XiangcuiDengcusong', serif;
+  --font-body: 'DM Sans', 'XiangcuiDengcusong', serif;
+  --font-label: 'DM Sans', 'XiangcuiDazijiti', 'XiangcuiDengcusong', serif;
+  --font-mono: 'JetBrains Mono', 'XiangcuiDazijiti', monospace;
+}

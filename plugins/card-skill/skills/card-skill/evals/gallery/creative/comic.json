@@ -39,7 +39,7 @@
           "alt": "回望岸上、仍握紧书、转向触水的手、松开身体；岸仍在。"
         },
         "content_html": "<section class=\"scene-sheet\">{{COMIC_ART}}</section><p class=\"ending\">片刻安顿，不等于外界冲突已消失。</p>",
-        "custom_css": ".panels{display:flex;flex-direction:column;align-items:center}.scene-sheet{width:852px;height:1136px;flex:none}.ending{width:100%;font-size:36px;line-height:1.5;margin-top:10px}.colophon{min-height:40px}"
+        "custom_css": ".card{padding:36px 80px}.title-area{margin-bottom:0}.panels{display:flex;flex-direction:column;align-items:center;gap:0}.scene-sheet{width:852px;height:1136px;flex:none}.ending{width:100%;font-size:36px;line-height:1.5;margin-top:10px}.colophon{min-height:40px}"
       },
       "artifacts": [
         {

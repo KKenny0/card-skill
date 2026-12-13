@@ -1,12 +1,8 @@
-# Visual Job v1/v2/v3
+# Visual Job v3 合同指南
 
-Conceptual cover illustrations use `editorial-image.cover_art` in v3 only. The calling Agent generates art when its host provides image generation, otherwise uses the existing motif / Studio workflow; user-selected artwork takes precedence. The resulting local image is a renderer resource, not factual evidence. Keep article evidence in `source_units`; do not label generated art as current primary evidence. Receipts carry a separate `cover_art_snapshot` (SHA-256, bytes, dimensions, MIME type), while `media_snapshots` retains its poster evidence meaning. Checked HTML embeds the private snapshot, and reviewed publication verifies it without reopening the original path. Distinct cover art is bounded per job to 32 MiB / 40 million pixels.
+完整字段与版本规则见 `schemas/visual-job.json` 与 `scripts/lib/visual-job.js`；本指南只说明易错的语义约束。新自然语言任务统一使用 `schema_version: 3`。
 
-Visual Job is card-skill's audit contract between source understanding and rendering. It wraps existing mode render contracts; it does not replace them or alter direct `scripts/card.js --input/--stdin` use.
-
-Versions 1 and 2 remain accepted for compatibility. New natural-language tasks use version 3. V3 separates a renderer invocation (`outputs[]`) from every PNG it produces (`outputs[].artifacts[]`). This matters for poster series and split diagrams: evidence, transformation, Visual Plan, filename, and editorial role now belong to the individual artifact instead of being ambiguously attached to the whole renderer call.
-
-## V3 shape
+## 最小 V3 骨架
 
 ```json
 {
@@ -15,21 +11,9 @@ Versions 1 and 2 remain accepted for compatibility. New natural-language tasks u
   "publish_target": "social-series",
   "source": { "kind": "normalized-adapter", "language": "en" },
   "source_units": [
-    {
-      "id": "input",
-      "excerpt": "Repository files are the input.",
-      "evidence": { "kind": "claim", "strength": "primary", "freshness": "current" }
-    },
-    {
-      "id": "command",
-      "excerpt": "npx example-tool@latest",
-      "evidence": { "kind": "command", "strength": "primary", "freshness": "current" }
-    },
-    {
-      "id": "output",
-      "excerpt": "One inspectable artifact is produced.",
-      "evidence": { "kind": "output", "strength": "primary", "freshness": "current" }
-    }
+    { "id": "input", "excerpt": "Repository files are the input.", "evidence": { "kind": "claim", "strength": "primary", "freshness": "current" } },
+    { "id": "command", "excerpt": "npx example-tool@latest", "evidence": { "kind": "command", "strength": "primary", "freshness": "current" } },
+    { "id": "output", "excerpt": "One inspectable artifact is produced.", "evidence": { "kind": "output", "strength": "primary", "freshness": "current" } }
   ],
   "decision": {
     "mode": "poster",
@@ -41,68 +25,15 @@ Versions 1 and 2 remain accepted for compatibility. New natural-language tasks u
   "outputs": [{
     "id": "cli-series",
     "artifacts": [
-      {
-        "artifact_index": 1,
-        "id": "input-card",
-        "basename": "tool-1.png",
-        "role": "problem",
-        "source_unit_ids": ["input"],
-        "transformation": "compress",
-        "visual_plan": {
-          "core_message": "Start with repository files.",
-          "content_type": "mechanism",
-          "argument_structure": "sequence",
-          "visual_metaphor": null,
-          "layout_strategy": "input-led documentary card",
-          "visual_hierarchy": ["input proof", "scope"],
-          "avoid_patterns": ["generic hero", "invented metric"]
-        }
-      },
-      {
-        "artifact_index": 2,
-        "id": "command-card",
-        "basename": "tool-2.png",
-        "role": "command",
-        "source_unit_ids": ["command"],
-        "transformation": "preserve",
-        "visual_plan": {
-          "core_message": "Run the documented command.",
-          "content_type": "mechanism",
-          "argument_structure": "sequence",
-          "visual_metaphor": null,
-          "layout_strategy": "command-led documentary card",
-          "visual_hierarchy": ["exact command", "control"],
-          "avoid_patterns": ["rewritten command", "terminal decoration"]
-        }
-      },
-      {
-        "artifact_index": 3,
-        "id": "output-card",
-        "basename": "tool-3.png",
-        "role": "output",
-        "source_unit_ids": ["output"],
-        "transformation": "compress",
-        "visual_plan": {
-          "core_message": "Inspect the generated artifact.",
-          "content_type": "mechanism",
-          "argument_structure": "sequence",
-          "visual_metaphor": null,
-          "layout_strategy": "output-led documentary card",
-          "visual_hierarchy": ["output proof", "use"],
-          "avoid_patterns": ["stale screenshot", "testimonial"]
-        }
-      }
+      { "artifact_index": 1, "id": "input-card", "basename": "tool-1.png", "role": "problem", "source_unit_ids": ["input"], "transformation": "compress", "visual_plan": { "core_message": "Start with repository files.", "content_type": "mechanism", "argument_structure": "sequence", "visual_metaphor": null, "layout_strategy": "input-led documentary card", "visual_hierarchy": ["input proof", "scope"], "avoid_patterns": ["generic hero", "invented metric"] } },
+      { "artifact_index": 2, "id": "command-card", "basename": "tool-2.png", "role": "command", "source_unit_ids": ["command"], "transformation": "preserve", "visual_plan": { "core_message": "Run the documented command.", "content_type": "mechanism", "argument_structure": "sequence", "visual_metaphor": null, "layout_strategy": "command-led documentary card", "visual_hierarchy": ["exact command", "control"], "avoid_patterns": ["rewritten command", "terminal decoration"] } },
+      { "artifact_index": 3, "id": "output-card", "basename": "tool-3.png", "role": "output", "source_unit_ids": ["output"], "transformation": "compress", "visual_plan": { "core_message": "Inspect the generated artifact.", "content_type": "mechanism", "argument_structure": "sequence", "visual_metaphor": null, "layout_strategy": "output-led documentary card", "visual_hierarchy": ["output proof", "use"], "avoid_patterns": ["stale screenshot", "testimonial"] } }
     ],
     "render_contract": {
-      "mode": "poster",
-      "tone": "technical",
-      "title": "From repository to artifact",
+      "mode": "poster", "tone": "technical", "title": "From repository to artifact",
       "cards": [
         { "body": [{ "type": "heading", "text": "Known input" }] },
-        { "body": [
-          { "type": "heading", "text": "Exact command" },
-          { "type": "paragraph", "text": "npx example-tool@latest" }
-        ] },
+        { "body": [{ "type": "heading", "text": "Exact command" }, { "type": "paragraph", "text": "npx example-tool@latest" }] },
         { "body": [{ "type": "heading", "text": "Inspectable output" }] }
       ]
     }
@@ -110,41 +41,10 @@ Versions 1 and 2 remain accepted for compatibility. New natural-language tasks u
 }
 ```
 
-`artifact_index` starts at 1 within each output and follows that renderer's order; it is not a job-wide sequence. A three-card poster contract has one output with artifact indices 1, 2, 3; separate single-artifact outputs each use index 1. Group artifacts only when one render contract actually emits them (for example, a poster series). Different aspects need separate outputs even when they use the same mode. The artifact count must equal the contract's deterministic artifact count: poster cards, split article diagrams, or one for other contracts. Every V3 artifact must reference at least one source unit whose evidence is both `primary` and `current`. `stale`, `unknown`, or `unusable` evidence may remain in the inventory for an auditable rejection, but cannot carry an artifact.
+## 关键约束（容易做错的点）
 
-Evidence kinds are `claim`, `quote`, `command`, `interface`, `output`, `benchmark`, `architecture`, `case`, and `hero`. `strength` is `primary`, `supporting`, or `unusable`; `freshness` is `current`, `stale`, or `unknown`. A reason is mandatory for unusable or non-current evidence.
-
-Each artifact must claim an independent current primary unit, except the explicitly linked WeChat cover adaptation described below. Runtime identity prefers a media SHA-256 digest and also deduplicates normalized textual evidence by evidence kind plus NFC-normalized excerpt with invisible format characters removed. Renaming an ID, splitting one screenshot into multiple source units, or attaching different arbitrary digests to identical text does not create new evidence.
-
-`command` and `quote` units require a non-empty `excerpt`, `transformation: "preserve"`, and an exact match in text that the specific artifact deterministically renders. Non-visible IDs, relation metadata, hidden HTML, series text shown on another card, and suppressed diagram labels do not count. Exact evidence is limited to `long` and `poster`; Studio CSS, diagram layout, Big accent markup, and Whiteboard inline markup may interpret, hide, normalize, or truncate source characters.
-
-`schemas/visual-job.json` documents the public shape. `scripts/lib/visual-job.js` is the runtime authority, and `scripts/lib/mode-selector.js` owns taxonomy. `decision.mode` is the single output mode or `mixed`; it must equal the aggregate of actual contracts. For a mixed big + article-diagram job, both `outputs[0].artifacts[0].artifact_index` and `outputs[1].artifacts[0].artifact_index` are 1. Stable and Studio outputs cannot be mixed in one job.
-
-Use `tone` for `reflective`, `sharp`, `warm`, or `technical`; these select internal Kenny Style color palettes and are not design names. An exact `design` remains an explicit compatibility palette from `references/design-index.md`. Tone and design may change colors only, never typography, geometry, spacing, layout, wrapping, metaphor, or content structure.
-
-For source-aware tasks, first read `references/source-material.md`. For open-source tools, also read `references/source-open-source-tool.md`. Visible copy must describe source meaning, never artifact labels such as `BLOG HERO`, mode names, or planning taxonomy unless those words occur in the source.
-
-Visual Job v2 and v3 render only as candidates:
-
-```bash
-node scripts/render-job.mjs --input visual-job.json --output-dir <candidate-dir> --candidate --json
-```
-
-After the image-capable host Agent inspects every actual PNG and writes matching `*.review.json` files, publish the sealed Visual Job v2/v3 candidate with the commands below. Ordinary local delivery needs no additional user approval; preserve any checkpoint explicitly requested by the user.
-
-```bash
-approved_sha=$(node scripts/hash-reviewed-candidate.mjs --candidate-dir <candidate-dir>)
-node scripts/publish-reviewed-job.mjs --candidate-dir <candidate-dir> --output-dir <final-dir> --expected-candidate-sha256 "$approved_sha" --json
-```
-
-Candidate rendering creates a closed-set `candidate-manifest.json` plus one preserved `*.checked.html` per PNG. The digest is recorded after visual review and kept outside the candidate directory, so internally consistent replacement after approval is rejected. The publisher also rejects missing or extra candidate files, mixed identities, failed reviews, scores below 8.0, blockers, mismatched identities or hashes, duplicate targets, and unreviewed artifacts. It snapshots the bounded candidate file set into a private directory, reruns `check-output`, and performs a trusted recapture of the preserved HTML under a response-header CSP that blocks scripts, frames, objects, connections, and unsealed resources before markup is parsed; the recaptured PNG must byte-match the reviewed candidate. Capture dimensions, DPR, full-page height, PNG bytes, and decoded pixels are bounded. Only PNG, receipt, and review are published.
-
-Legacy Visual Job v1 candidates remain publishable only with the additional `--allow-legacy-v1` flag. Treat that flag as an explicit approval of the legacy provenance; never add it to a v2/v3 workflow or use it to rescue a candidate whose sealed Visual Job snapshot disappeared.
-
-A Visual Job may contain at most 20 rendered artifacts in aggregate, including poster pages and split diagram views. Unique poster media across every output also shares one 32 MiB job-wide budget; reusing the same canonical file does not spend the budget twice. Reviewed publication has a ten-minute job deadline. These bounds keep embedded checked HTML inside the closed candidate budget and prevent a large legacy batch from amplifying browser launches while leaving ordinary v1/v2 jobs and the adaptive 1–4 artifact route intact.
-
-For v3, the candidate set also seals a temporary Visual Job snapshot. Publication derives the complete expected artifact set from that snapshot and requires matching job/artifact-plan hashes in every receipt and review. The snapshot is verification input only and is not published, so source excerpts do not become delivery artifacts.
-
-## WeChat cover pair
-
-Paper Wilderness currently supports only the verified wechat-cover ratio. A requested square pair must report the unsupported adaptation instead of falling back to free composition. Historical cover_adaptation_of metadata remains readable, but does not authorize new unsupported cover renders.
+- **`outputs[]` 与 `artifacts[]` 分工**：仅当单个 `render_contract` 实际产生多张图（如多卡 `poster`）时共用一个 output；不同画幅或不同 mode 必须拆为独立 output，且每个 output 内的 `artifact_index` 从 1 重新计数。
+- **独立主证据**：每个 artifact 须引用至少一个 `primary` + `current` 且未被其他 artifact 占用的证据（去重基于媒体 SHA-256 或规范化文本，改 ID 或拆同一张图不能凭空造证据）。`stale`/`unknown`/`unusable` 只能留在 `source_units` 中说明拒绝理由，禁止被 artifact 引用。
+- **封面与 `cover_art`**：封面插画是概念视觉资源而非来源证据，保持文章事实留在 `source_units`。`cover_art` 无可用素材或生图能力时直接停止，不回退到已退休的 `cover_motif` 或方版适配。
+- **禁止泄露内部标签**：可见画面文本必须表达内容本身，不得把 `BLOG HERO`、mode 名或 `visual_plan` 词汇写进卡片可见区域（除非原文固有）。
+- **严格走候选发布链**：v2/v3 只通过 `render-job.mjs --candidate` 渲染，人工查看 PNG 并写入 `.review.json` 后通过 `publish-reviewed-job.mjs --expected-candidate-sha256` 本地发布；不得对 v2/v3 使用 `--allow-legacy-v1`。

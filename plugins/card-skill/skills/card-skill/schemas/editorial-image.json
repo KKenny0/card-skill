@@ -155,6 +155,7 @@
             "const": "cover"
           },
           "aspect": {
+            "type": "string",
             "enum": [
               "blog-hero",
               "wechat-cover",
@@ -215,6 +216,7 @@
       "if": {
         "properties": {
           "use": {
+            "type": "string",
             "enum": [
               "in-article",
               "metaphor"

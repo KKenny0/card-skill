@@ -2,12 +2,13 @@
  * Colors are inherited tokens. Content order and metaphors remain source-driven. */
 html,body,.page{background:var(--bg)}
 .grain{display:none}
-.page{padding:48px 56px 36px;font-family:var(--serif)}
+.page{padding:64px 68px 68px;font-family:var(--font-body)}
 h1,h2,p,figure{margin:0;font-weight:400}
+h1,h2{font-family:var(--font-serif)}
 h1{font-size:76px;line-height:1.22}
 h2{font-size:54px;line-height:1.35}
 p{font-size:44px;line-height:1.6;line-break:strict;word-break:normal;text-wrap:pretty}
-.k{font:36px/1.4 var(--sans);color:var(--ink-muted);margin-bottom:18px}
+.k{font:400 36px/1.4 var(--font-label);color:var(--ink-muted);letter-spacing:0.03em;margin-bottom:18px}
 .head{border-bottom:2px solid var(--accent-1);padding-bottom:26px;margin-bottom:28px}
 .muted{font-size:36px;line-height:1.5;color:var(--ink-muted)}
 .scene{margin:18px 0}
@@ -20,7 +21,7 @@ svg{display:block;width:100%;height:auto}
 .ending p+p{margin-top:18px}
 .open{margin-top:22px;padding-top:18px;border-top:1px dashed var(--hairline)}
 .colophon{padding:20px 0 0;margin-top:22px}
-.colophon .info-source{font:28px/1.4 var(--serif)}
+.colophon .info-source{font:28px/1.4 var(--font-label)}
 .whole{white-space:nowrap}
 .demand{margin:28px 0 14px;padding:18px 0 18px 22px;border-left:3px solid var(--accent-1)}
 .demand p{font-size:48px}
