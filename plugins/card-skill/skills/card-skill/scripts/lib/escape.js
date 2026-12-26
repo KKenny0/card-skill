@@ -31,4 +31,15 @@ function escapePhrase(text) {
   }).join('');
 }
 
-module.exports = { escapeHtml, escapePhrase };
+/**
+ * Escape plain text for HTML and keep number+unit tokens unbroken across line wraps
+ * without altering any character or explicit newline.
+ */
+const NUMBER_UNIT_RE = /(?<![A-Za-z0-9.])\d+(?:\.\d+)?[ \u00a0\u202f]?(?:%|‰|px|ms|s|GB|MB|KB|TB|GHz|MHz|kHz|Hz|fps|dpr|℃|°C|个月|小时|分钟|年|月|天|秒|次|条|页|卡|字|行|段|项|个|种|步|倍|元|万|亿)(?![A-Za-z0-9])/gu;
+
+function formatReadingHtml(str) {
+  if (!str) return '';
+  return escapeHtml(str).replace(NUMBER_UNIT_RE, match => `<span class="nowrap-unit">${match}</span>`);
+}
+
+module.exports = { escapeHtml, escapePhrase, formatReadingHtml };

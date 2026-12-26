@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { verifyComicNotes } from './validate-comic-notes.mjs';
 import { verifyInfographNotes } from './validate-infograph-notes.mjs';
+import { verifyTypography } from './validate-typography.mjs';
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -967,7 +968,7 @@ try {
   const readingNotesOutputs = renderers.poster.render(readingNotesFixture, readingNotesDir);
   const [readingNotesFirstHtml, readingNotesLastHtml] = readOutputs(readingNotesOutputs);
   assert.match(readingNotesFirstHtml, /class="card field-notes/, 'reading-notes variant did not mark its composition');
-  assert.match(readingNotesFirstHtml, /<h1 style="font-size:64px">/, 'ordinary poster title sizing overrides the reading-notes 64px title');
+  assert.match(readingNotesFirstHtml, /<h1 style="font-size:72px">/, 'reading-notes title must use the 72px cap');
   assert.match(readingNotesFirstHtml, /<div class="title-area">[\s\S]*边界练习｜第一章[\s\S]*<section class="reading-unit">/, 'reading-notes first card is title-only');
   assert.match(readingNotesFirstHtml, /class="reading-card-title">主题整理｜边界让选择落地</, 'reading-notes theme title was not rendered');
   assert.match(readingNotesFirstHtml, /原文划线/, 'reading-notes quote label was not rendered');
@@ -1716,6 +1717,7 @@ try {
   await verifyComicNotes();
   await verifyInfographNotes();
   await verifySketchnoteNotes();
+  await verifyTypography();
 
   console.log(`Validation passed: ${Object.keys(inputs).length} renderer smoke tests, version sync, branding matrix, editorial-image tone selector, article-diagram families, field checks, custom composition, schema, and design registry.`);
 } finally {

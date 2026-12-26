@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
-const { escapeHtml } = require('../lib/escape');
+const { escapeHtml, formatReadingHtml } = require('../lib/escape');
 const { getDesign, resolveDesignNameForInput } = require('../lib/designs');
 
 const TEMPLATE_PATH = path.resolve(__dirname, '../../assets/poster_template.html');
@@ -19,7 +19,33 @@ function calcPosterTitleFontSize(title) {
     if (/[，。！？、,:;!?]/.test(char)) return sum + 0.5;
     return sum + 0.56;
   }, 0);
-  return Math.max(60, Math.min(92, Math.floor(820 / Math.max(1, weight))));
+  return Math.max(64, Math.min(84, Math.floor(820 / Math.max(1, weight))));
+}
+
+function measureLabelUnits(text) {
+  return [...String(text || '').trim()].reduce((sum, ch) => {
+    if (/[\u2e80-\u9fff\uf900-\ufaff\ufe30-\ufe6f\uff00-\uffef]/.test(ch)) return sum + 1;
+    if (/\s/.test(ch)) return sum + 0.3;
+    if (/[A-Z]/.test(ch)) return sum + 0.66;
+    if (/[a-z0-9]/.test(ch)) return sum + 0.56;
+    if (/[.,:;!?'"()[\]{}/\\|-]/.test(ch)) return sum + 0.36;
+    return sum + 0.65;
+  }, 0);
+}
+
+function resolveItemGroupLayout(entries) {
+  const maxUnits = entries.reduce((max, entry) => Math.max(max, measureLabelUnits(entry.label)), 0);
+  if (maxUnits <= 4.2) return 'compact';
+  if (maxUnits <= 6.2) return 'medium';
+  return 'stacked';
+}
+
+function formatItemText(text) {
+  const parts = text.split(/(?<=[，；])/u);
+  if (parts.length !== 2 || text.includes('\n')) return formatReadingHtml(text);
+  const lengths = parts.map(part => [...part].length);
+  if (Math.min(...lengths) < 5 || Math.max(...lengths) > 15) return formatReadingHtml(text);
+  return parts.map(part => `<span class="item-phrase">${formatReadingHtml(part)}</span>`).join('');
 }
 
 /**
@@ -31,24 +57,28 @@ function renderCardBody(body) {
   return body.map(el => {
     switch (el.type) {
       case 'paragraph':
-        return `<p>${escapeHtml(el.text)}</p>`;
+        return `<p>${formatReadingHtml(el.text)}</p>`;
       case 'heading':
         return `<h2>${escapeHtml(el.text)}</h2>`;
       case 'highlight':
-        return `<div class="highlight"><p>${escapeHtml(el.text)}</p></div>`;
+        return `<div class="highlight"><p>${formatReadingHtml(el.text)}</p></div>`;
       case 'command':
         return `<pre class="command-block"><code>${escapeHtml(el.text)}</code></pre>`;
       case 'items': {
         if (!Array.isArray(el.entries)) return '';
-        return el.entries.filter(e => e.label && e.text).map(e => `
+        const validEntries = el.entries.filter(e => e.label && e.text);
+        if (validEntries.length === 0) return '';
+        const layout = resolveItemGroupLayout(validEntries);
+        const itemsHtml = validEntries.map(e => `
           <div class="item">
             <div class="label">${escapeHtml(e.label)}</div>
-            <p>${escapeHtml(e.text)}</p>
+            <p>${formatItemText(e.text)}</p>
           </div>`).join('\n');
+        return `<div class="item-group item-group-${layout}" data-label-layout="${layout}">${itemsHtml}\n</div>`;
       }
       case 'data_row': {
         if (!el.key || !el.value) return '';
-        return `<div class="data-row"><span class="key">${escapeHtml(el.key)}</span><span class="value">${escapeHtml(el.value)}</span></div>`;
+        return `<div class="data-row"><span class="key">${escapeHtml(el.key)}</span><span class="value">${formatReadingHtml(el.value)}</span></div>`;
       }
       case 'divider':
         return '<div class="divider"></div>';
@@ -70,16 +100,16 @@ function renderCardBody(body) {
         if (!Array.isArray(el.steps)) return '';
         const steps = el.steps.map((step, index) => {
           const label = typeof step.label === 'string' && step.label.trim() ? escapeHtml(step.label) : String(index + 1).padStart(2, '0');
-          const detail = typeof step.text === 'string' && step.text.trim() ? `<p>${escapeHtml(step.text)}</p>` : '';
+          const detail = typeof step.text === 'string' && step.text.trim() ? `<p>${formatReadingHtml(step.text)}</p>` : '';
           return `<li class="process-step"><span class="process-index">${label}</span><div class="process-copy"><h3>${escapeHtml(step.title)}</h3>${detail}</div></li>`;
         }).join('');
         return `<ol class="native-process" data-poster-process="true">${steps}</ol>`;
       }
       case 'reading_unit': {
         const thought = typeof el.thought === 'string' && el.thought.trim() !== ''
-          ? `<div class="reading-thought"><div class="reading-label">我的想法</div><p>${escapeHtml(el.thought)}</p></div>`
+          ? `<div class="reading-thought"><div class="reading-label">我的想法</div><p>${formatReadingHtml(el.thought)}</p></div>`
           : '';
-        return `<section class="reading-unit"><div class="reading-quote"><div class="reading-label">原文划线</div><blockquote><p>${escapeHtml(el.quote)}</p></blockquote></div>${thought}</section>`;
+        return `<section class="reading-unit"><div class="reading-quote"><div class="reading-label">原文划线</div><blockquote><p>${formatReadingHtml(el.quote)}</p></blockquote></div>${thought}</section>`;
       }
       default:
         return '';
@@ -182,7 +212,7 @@ function render(input, outputDir) {
     // Build title block (only for first card)
     let titleBlock = '';
     if (isFirst) {
-      const titleFontSize = Math.min(calcPosterTitleFontSize(input.title), isReadingNotes ? 64 : 92);
+      const titleFontSize = Math.min(calcPosterTitleFontSize(input.title), isReadingNotes ? 72 : 84);
       titleBlock = `<div class="title-area"><h1 style="font-size:${titleFontSize}px">${escapeHtml(input.title)}</h1>${input.subtitle ? `<div class="subtitle">${escapeHtml(input.subtitle)}</div>` : ''}</div>`;
     }
 

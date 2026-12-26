@@ -470,6 +470,7 @@ const PAGE_DECISION_CHECKS = [
       const badNarrowOrphans = (report.narrowParagraphLines || []).filter(item => {
         if (item.lineCount < 2) return false;
         const last = item.lines[item.lines.length - 1];
+        if (last?.softWrapped === false) return false;
         const lastText = (last?.text || '').trim();
         const cjkOnly = lastText.replace(/[^\u3400-\u9fff]/g, '');
         const nonCjkAlnum = lastText.replace(/[^A-Za-z0-9]/g, '');

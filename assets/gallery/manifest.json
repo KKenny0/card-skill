@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "card_skill_version": "0.22.0",
+  "card_skill_version": "0.24.0",
   "images": [
     {
       "fixture": "evals/gallery/creative/comic.json",
@@ -12,8 +12,8 @@
       "dpr": 2,
       "width": 2160,
       "height": 2880,
-      "render_contract_sha256": "e0f732046e40bf42781b2eefab12fe5c1d7481217787938b3addb671162416c6",
-      "png_sha256": "d9ac501a5524289e20f6649a10d7493644c3c1d49e00986de72f2f239d510239"
+      "render_contract_sha256": "b08f43fd43d993be07ff4da7494b0d745c67187f0269e5e7c6dc594a252079da",
+      "png_sha256": "6fbe81e81a1e89d9be98263bf1402c60ded83cd181f35ab7544f9f412f9411bf"
     },
     {
       "fixture": "evals/gallery/creative/infograph.json",
@@ -24,9 +24,9 @@
       "tone": "sharp",
       "dpr": 2,
       "width": 2160,
-      "height": 3838,
+      "height": 3816,
       "render_contract_sha256": "bd07006acab5ce140d1def7146d5b8f205317649747ae117feea9681e9aa009b",
-      "png_sha256": "de0cc5e6b38a4c103cf041677a28f569e5f789d181d0a67cb26ef69ce78a195d"
+      "png_sha256": "ee7509cf667496e72fd53a2f48abea9690ead2262c00d089c70be8aee3c802ee"
     },
     {
       "fixture": "evals/gallery/creative/sketchnote.json",
@@ -37,9 +37,9 @@
       "tone": "sharp",
       "dpr": 2,
       "width": 2160,
-      "height": 3512,
+      "height": 3590,
       "render_contract_sha256": "ffdc5288d4f5aa7c641c28bf6bff7836936d5ea803272c966bd0fcd50f411fad",
-      "png_sha256": "b4a2575a7581f9c65f867b415f4c807e5a30fa8cb882f77aceb8cf006a8183e6"
+      "png_sha256": "40a04da2b2054a18872197747540888797cb6de183d9e963d1b19de9a356a5ae"
     },
     {
       "fixture": "evals/gallery/jobs/article-boundary-legacy.json",
@@ -52,7 +52,7 @@
       "width": 2160,
       "height": 1440,
       "render_contract_sha256": "ef95b50b9fcb1cc2be8f64081d0947749e948ba092ddd7172e2b0e4add9dbcf1",
-      "png_sha256": "5fb597a19ea65b9f471345e585d21374c1e881ce1ca769fb9bc83947c7bd29e1"
+      "png_sha256": "4039eecdaeff19f66ed8a0681a3ce62b1a2473c60d51f6e1c9278a64433bd8d1"
     },
     {
       "fixture": "evals/gallery/jobs/article-formula.json",
@@ -65,7 +65,7 @@
       "width": 2160,
       "height": 1440,
       "render_contract_sha256": "c52165a5c70c2ef0f6a387ea5cf45fe3fb9285001f3307637d6c3ee368f9cd7f",
-      "png_sha256": "e2296aff65fac02a9385fe926c050362eacdb0f6fd63b714fd954bf003a87cf6"
+      "png_sha256": "c66e2b5b9585d9f339f20c3c3fabca7dcbeb82b1affff0007bc17c124b86f4d0"
     },
     {
       "fixture": "evals/gallery/jobs/article-personal.json",
@@ -78,7 +78,7 @@
       "width": 2160,
       "height": 1440,
       "render_contract_sha256": "5e9aa99925d3c197ac482c18b156099e8e94c5e756f4cd35b4e1c13a84267b08",
-      "png_sha256": "19cf7f00b5a884cd6c574f8d066aeb6d9aff6c957a81baba980a3f987550ace6"
+      "png_sha256": "584fa6a784df0d553cf6e8105e3cc9705fe2a8ef27cb811b00e63da7565a681b"
     },
     {
       "fixture": "evals/gallery/jobs/big.json",
@@ -91,7 +91,7 @@
       "width": 2160,
       "height": 2880,
       "render_contract_sha256": "dfe1fefa6845c006f3c5902d0a8e38b241b0c35383eddb56dca11d562dc40823",
-      "png_sha256": "f2f89d44e60d9cbe67e09717286faca6b8a7baffd0ae1f056bbf3728d6f892f5"
+      "png_sha256": "0a419dda1849b4b2c6dcedf587088543bcbe4eed0da62b46b4b79c9142c44339"
     },
     {
       "fixture": "evals/gallery/jobs/editorial-wechat-cover.json",
@@ -103,8 +103,8 @@
       "dpr": 2,
       "width": 2160,
       "height": 920,
-      "render_contract_sha256": "f2004137cddbb7e9bcbe6282deb4a9cc370ef126203b1a3e31faa6ba8a8d2df3",
-      "png_sha256": "fd7544e2d9e06e51cc53b10b41c2d525eb3af2986c18fe67b8a2e70de898d35a"
+      "render_contract_sha256": "a30946be6c905617b114b84a789754885f3b5494f019dd3ae4a876656a7ba883",
+      "png_sha256": "6f5265b6c383fc23961e0db83237bfc2b9a31f30a7ceb423db4c56fccf88c1d7"
     },
     {
       "fixture": "evals/gallery/jobs/long.json",
@@ -115,9 +115,9 @@
       "tone": "sharp",
       "dpr": 2,
       "width": 2160,
-      "height": 5078,
+      "height": 4428,
       "render_contract_sha256": "275ea88ed30f22fce0c22a3df3f7b8a67254a6c1ae1ef8c1ada4334ae0fa6979",
-      "png_sha256": "69f9a28cd754d1d3a700ec9905a63af6f3d543d499acbd2a852443054338759b"
+      "png_sha256": "866f44254f40356a00044036fce93042ab108b444a7062f4709e109265df5db8"
     },
     {
       "fixture": "evals/gallery/jobs/poster.json",
@@ -130,7 +130,7 @@
       "width": 2160,
       "height": 2880,
       "render_contract_sha256": "41b27f9abc57bd27d90660c6ee92a5a5fbc69308c292b6f22c64b4ff758362e2",
-      "png_sha256": "ba26331496cb7c1c7ccb43ed4068f7d301354c6cca612289537579ed91e72346"
+      "png_sha256": "dafbf417e7264bbbfc0066b79b0e7c3a8e988f6bd2a91eb642be8367b9878c5b"
     },
     {
       "fixture": "evals/gallery/jobs/reading-notes.json",
@@ -143,7 +143,7 @@
       "width": 2160,
       "height": 2880,
       "render_contract_sha256": "9918c5d7edf93ee29a89570fe2ee2986629c6d2954ec2fdfe05e3eb7b2816f63",
-      "png_sha256": "6071237684c8a151d2eb9b77e756cdb6b5cc4c100c9f119c6fc468732928c37a"
+      "png_sha256": "adcf6ccd20be4ad9e5ca80fe6120495a226c6d594ca54f542fe26cc92d6880d6"
     },
     {
       "fixture": "evals/gallery/jobs/reading-report.json",
@@ -156,7 +156,7 @@
       "width": 2160,
       "height": 2880,
       "render_contract_sha256": "356cb16f25708e8d20f424c679ef1c6aae63406a44870af88254ad53599239e5",
-      "png_sha256": "a0c800af32e534c3264560debc644f2a592cab676fd65b38d4c9fdd407639ed8"
+      "png_sha256": "f82b96ddb8ca1270fd6db0287d1de792b47d63fd1cccd6922756dc777da8dcf1"
     },
     {
       "fixture": "evals/gallery/jobs/whiteboard.json",
@@ -167,15 +167,9 @@
       "tone": "sharp",
       "dpr": 2,
       "width": 2160,
-      "height": 3132,
+      "height": 3368,
       "render_contract_sha256": "f44c1acc79dc556895c97dd81a276651c74aeb589fc3b0c59f65617bfcf62a28",
-      "png_sha256": "5ff5d0de66e6450c0b6a93ef246546bea85796badb50c5efc1ce8a024bb6a309"
+      "png_sha256": "28d6389b79469c365c77c6117056d32b53e949389087b598f6ffda6ce6c467a2"
     }
-  ],
-  "verification_scope": {
-    "mode": "comic",
-    "rebuilt": 1,
-    "retained": 12,
-    "retained_from_version": "0.19.0"
-  }
+  ]
 }

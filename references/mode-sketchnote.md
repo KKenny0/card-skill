@@ -10,5 +10,5 @@
 
 ## 排版与断行（360px 审查）
 
-- 共享 CSS 提供 `.head`、`.k`、`.scene`、`.pause`、`.demand`、`.quiet`、`.pivot`、`.question`、`.line`、`.ending`、`.open`、`.muted` 与短语防断行 `.whole`。
-- 中文默认自然换行；短问句不强插 `<br>`；长问句按完整分句断行而非机械按逗号折行；避免英文术语或谓语落成残短尾行；`.whole` 仅用于实测放得下的短语。绝对定位 SVG/插图须在父框预留空间并与每行文字实际矩形无交集，须查看全图及 360px 缩略图确认。
+- 共享 CSS 提供 `.head`、`.k`、`.scene`、`.pause`、`.demand`、`.quiet`、`.pivot`、`.question`、`.line`、`.ending`、`.open`、`.muted` 与短语/数字单位防断行 `.whole`/`.nowrap-unit`，并启用标题 `balance`、正文 `pretty`、中英混排 `text-autospace: normal`、等宽数字 `tabular-nums` 与行内代码 `0.85em` 视觉对齐。
+- 中文默认自然换行；短问句不强插 `<br>`；长问句按完整分句断行而非机械按逗号折行；避免英文术语或谓语落成残短尾行；`.whole`/`.nowrap-unit` 仅用于实测放得下的短语或数字单位。绝对定位 SVG/插图须在父框预留空间并与每行文字实际矩形无交集，须查看全图及 360px / 320px 缩略图确认。

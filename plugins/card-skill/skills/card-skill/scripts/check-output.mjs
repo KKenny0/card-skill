@@ -430,17 +430,30 @@ async function inspectPage(opts, html, issues) {
         return [...el.children].some(child => isVisible(child) && (child.textContent || '').trim().length > 0);
       }
 
-      function getLineBreaks(el, minFontSize = 36) {
+      function hasVisibleBlockTextChild(el) {
+        return [...el.children].some(child => {
+          if (!isVisible(child)) return false;
+          if (!(child.textContent || '').trim()) return false;
+          const display = window.getComputedStyle(child).display || '';
+          return !display.startsWith('inline') && display !== 'contents';
+        });
+      }
+
+      function getLineBreaks(el, minFontSize = 36, minTextLength = 6) {
         const cs = window.getComputedStyle(el);
         const fontSize = parseFloat(cs.fontSize) || 0;
         if (fontSize < minFontSize) return null;
 
         const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
-        if (text.length < 6) return null;
+        if (text.length < minTextLength) return null;
 
-        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+        const preservesNewline = ['pre', 'pre-line', 'pre-wrap', 'break-spaces'].includes(cs.whiteSpace);
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
           acceptNode(node) {
-            return (node.nodeValue || '').trim()
+            if (node.nodeType === Node.ELEMENT_NODE) {
+              return node.tagName === 'BR' ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+            }
+            return (node.nodeValue || '').length > 0
               ? NodeFilter.FILTER_ACCEPT
               : NodeFilter.FILTER_REJECT;
           },
@@ -448,11 +461,20 @@ async function inspectPage(opts, html, issues) {
 
         const chars = [];
         const range = document.createRange();
+        let segmentIndex = 0;
         let node;
         while ((node = walker.nextNode())) {
+          if (node.nodeType === Node.ELEMENT_NODE && node.tagName === 'BR') {
+            segmentIndex += 1;
+            continue;
+          }
           for (let i = 0; i < node.nodeValue.length; i++) {
             const ch = node.nodeValue[i];
-            if (!ch || /\r|\n|\t/.test(ch)) continue;
+            if (ch === '\n') {
+              if (preservesNewline) segmentIndex += 1;
+              continue;
+            }
+            if (!ch || /\r|\t/.test(ch)) continue;
             range.setStart(node, i);
             range.setEnd(node, i + 1);
             const rect = [...range.getClientRects()].find(item => item.width > 0 || item.height > 0);
@@ -462,6 +484,7 @@ async function inspectPage(opts, html, issues) {
               left: rect.left,
               right: rect.right,
               top: rect.top,
+              segmentIndex,
             });
           }
         }
@@ -481,18 +504,27 @@ async function inspectPage(opts, html, issues) {
           line.top = (line.top + item.top) / 2;
         }
 
-        const normalized = lines
+        const sortedLines = lines
           .sort((a, b) => a.top - b.top)
           .map(line => {
             const sorted = line.chars.sort((a, b) => a.left - b.left);
+            const nonSpace = sorted.filter(item => !/\s/.test(item.ch));
             return {
               text: sorted.map(item => item.ch).join('').replace(/\s+/g, ' ').trim(),
               width: Math.round(Math.max(...sorted.map(item => item.right)) - Math.min(...sorted.map(item => item.left))),
+              firstSegment: nonSpace[0]?.segmentIndex ?? sorted[0]?.segmentIndex ?? 0,
+              lastSegment: nonSpace[nonSpace.length - 1]?.segmentIndex ?? sorted[sorted.length - 1]?.segmentIndex ?? 0,
             };
           })
           .filter(line => line.text.length > 0 && line.width > 0);
 
-        if (normalized.length < 2) return null;
+        if (sortedLines.length < 2) return null;
+
+        const normalized = sortedLines.map((line, index) => ({
+          text: line.text,
+          width: line.width,
+          softWrapped: index > 0 && line.firstSegment === sortedLines[index - 1].lastSegment,
+        }));
 
         const widths = normalized.map(line => line.width);
         const maxWidth = Math.max(...widths);
@@ -556,7 +588,6 @@ async function inspectPage(opts, html, issues) {
         'xiangcuidengcusong',
         'xiangcuidazijiti',
       ]);
-      const labelPattern = /badge|label|tag|meta|source|num|kicker|eyebrow|ref|attr|byline|colophon|page-indicator|running-title|header|subtitle|caption|brand|footer/i;
 
       function findEffectiveCjkFont(families) {
         for (const raw of families) {
@@ -845,16 +876,19 @@ async function inspectPage(opts, html, issues) {
             headlineLines.push(lineBreaks);
           }
         } else if (
-          ['P', 'LI', 'BLOCKQUOTE', 'DIV'].includes(el.tagName)
-          && text
-          && !hasVisibleTextChild(el)
+          text
+          && !hasVisibleBlockTextChild(el)
           && !ignoreBounds.test(className)
-          && !labelPattern.test(className)
-          && !el.closest('.colophon, .header')
+          && !el.closest('.colophon, .header, pre, code, .command-block, .source-line, .brand')
+          && !/colophon|brand|footer|page-indicator|endmark|process-index|running-title|source-mark|source-line|info-source/i.test(className)
           && rect.width > 0
-          && rect.width <= 540
+          && (
+            ['P', 'LI', 'BLOCKQUOTE', 'DIV', 'FIGCAPTION'].includes(el.tagName)
+            || (el.tagName === 'SPAN' && /\b(key|value|label|reading-label|layer-label)\b/i.test(className))
+          )
         ) {
-          const narrowBreaks = getLineBreaks(el, 30);
+          const isContentLabel = /\b(label|key|reading-label|layer-label|kicker|tag|eyebrow)\b/i.test(className);
+          const narrowBreaks = getLineBreaks(el, isContentLabel ? 26 : 30, 2);
           if (narrowBreaks) {
             narrowBreaks.boxWidth = Math.round(rect.width);
             narrowParagraphLines.push(narrowBreaks);

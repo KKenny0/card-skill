@@ -11,4 +11,34 @@
   --font-body: 'DM Sans', 'XiangcuiDengcusong', serif;
   --font-label: 'DM Sans', 'XiangcuiDazijiti', 'XiangcuiDengcusong', serif;
   --font-mono: 'JetBrains Mono', 'XiangcuiDazijiti', monospace;
+
+  /* Shared Chinese typography scale (1080px canvas -> 360px/320px mobile) */
+  --type-title: 76px;
+  --type-title-lh: 1.22;
+  --type-section: 48px;
+  --type-section-lh: 1.32;
+  --type-subsection: 40px;
+  --type-subsection-lh: 1.42;
+  --type-subtitle: 36px;
+  --type-subtitle-lh: 1.52;
+  --type-body: 40px;
+  --type-body-lh: 1.64;
+  --type-body-long: 40px;
+  --type-body-long-lh: 1.78;
+  --type-label: 34px;
+  --type-label-lh: 1.5;
+  --type-note: 36px;
+  --type-note-lh: 1.68;
+  --type-meta: 28px;
+  --type-meta-lh: 1.35;
+  --type-code: 33px;
+  --type-code-lh: 1.48;
+
+  /* Shared grouping rhythm */
+  --space-inline: 12px;
+  --space-intra: 16px;
+  --space-item: 24px;
+  --space-block: 36px;
+  --space-group: 56px;
+  --space-section: 68px;
 }
