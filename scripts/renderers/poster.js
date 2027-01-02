@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
-const { escapeHtml, formatReadingHtml } = require('../lib/escape');
+const { escapeHtml, formatPosterReadingHtml } = require('../lib/escape');
 const { getDesign, resolveDesignNameForInput } = require('../lib/designs');
 
 const TEMPLATE_PATH = path.resolve(__dirname, '../../assets/poster_template.html');
@@ -40,12 +40,27 @@ function resolveItemGroupLayout(entries) {
   return 'stacked';
 }
 
+function formatItemLabelHtml(label) {
+  const match = String(label || '').match(/^(\d{1,3})(\s+)(.+)$/);
+  if (!match) return escapeHtml(label);
+  return `<span class="label-num">${escapeHtml(match[1])}</span>${escapeHtml(match[2])}<span class="label-text">${escapeHtml(match[3])}</span>`;
+}
+
+function measureCoverRoadmapNumWidth(label) {
+  const width = [...String(label || '').trim()].reduce((sum, ch) => {
+    if (/[\u2e80-\u9fff\uf900-\ufaff\ufe30-\ufe6f\uff00-\uffef]/.test(ch)) return sum + 26;
+    if (/\s/.test(ch)) return sum + 8;
+    return sum + 16;
+  }, 0);
+  return Math.max(52, Math.ceil(width + 10));
+}
+
 function formatItemText(text) {
   const parts = text.split(/(?<=[，；])/u);
-  if (parts.length !== 2 || text.includes('\n')) return formatReadingHtml(text);
+  if (parts.length !== 2 || text.includes('\n')) return formatPosterReadingHtml(text);
   const lengths = parts.map(part => [...part].length);
-  if (Math.min(...lengths) < 5 || Math.max(...lengths) > 15) return formatReadingHtml(text);
-  return parts.map(part => `<span class="item-phrase">${formatReadingHtml(part)}</span>`).join('');
+  if (Math.min(...lengths) < 5 || Math.max(...lengths) > 15) return formatPosterReadingHtml(text);
+  return parts.map(part => `<span class="item-phrase">${formatPosterReadingHtml(part)}</span>`).join('');
 }
 
 /**
@@ -53,32 +68,46 @@ function formatItemText(text) {
  * Supported types: paragraph, heading, highlight, items, data_row, divider,
  * media, process, and reading_unit for the reading-notes variant.
  */
-function renderCardBody(body) {
+function renderCardBody(body, { isSeriesCover = false } = {}) {
   return body.map(el => {
     switch (el.type) {
       case 'paragraph':
-        return `<p>${formatReadingHtml(el.text)}</p>`;
+        return `<p>${formatPosterReadingHtml(el.text)}</p>`;
       case 'heading':
         return `<h2>${escapeHtml(el.text)}</h2>`;
       case 'highlight':
-        return `<div class="highlight"><p>${formatReadingHtml(el.text)}</p></div>`;
+        return `<div class="highlight"><p>${formatPosterReadingHtml(el.text)}</p></div>`;
       case 'command':
         return `<pre class="command-block"><code>${escapeHtml(el.text)}</code></pre>`;
       case 'items': {
         if (!Array.isArray(el.entries)) return '';
         const validEntries = el.entries.filter(e => e.label && e.text);
         if (validEntries.length === 0) return '';
+        if (isSeriesCover) {
+          const col1W = validEntries.reduce((max, entry, idx) => (
+            idx % 2 === 0 ? Math.max(max, measureCoverRoadmapNumWidth(entry.label)) : max
+          ), 52);
+          const col2W = validEntries.reduce((max, entry, idx) => (
+            idx % 2 === 1 ? Math.max(max, measureCoverRoadmapNumWidth(entry.label)) : max
+          ), 52);
+          const itemsHtml = validEntries.map(e => `
+          <div class="item cover-roadmap-item">
+            <div class="label cover-roadmap-num">${escapeHtml(e.label)}</div>
+            <p class="cover-roadmap-label">${formatPosterReadingHtml(e.text)}</p>
+          </div>`).join('\n');
+          return `<div class="item-group cover-roadmap" data-label-layout="cover-roadmap" style="--col1-num-w:${col1W}px;--col2-num-w:${col2W}px">${itemsHtml}\n</div>`;
+        }
         const layout = resolveItemGroupLayout(validEntries);
         const itemsHtml = validEntries.map(e => `
           <div class="item">
-            <div class="label">${escapeHtml(e.label)}</div>
+            <div class="label">${formatItemLabelHtml(e.label)}</div>
             <p>${formatItemText(e.text)}</p>
           </div>`).join('\n');
         return `<div class="item-group item-group-${layout}" data-label-layout="${layout}">${itemsHtml}\n</div>`;
       }
       case 'data_row': {
         if (!el.key || !el.value) return '';
-        return `<div class="data-row"><span class="key">${escapeHtml(el.key)}</span><span class="value">${formatReadingHtml(el.value)}</span></div>`;
+        return `<div class="data-row"><span class="key">${escapeHtml(el.key)}</span><span class="value">${formatPosterReadingHtml(el.value)}</span></div>`;
       }
       case 'divider':
         return '<div class="divider"></div>';
@@ -100,16 +129,16 @@ function renderCardBody(body) {
         if (!Array.isArray(el.steps)) return '';
         const steps = el.steps.map((step, index) => {
           const label = typeof step.label === 'string' && step.label.trim() ? escapeHtml(step.label) : String(index + 1).padStart(2, '0');
-          const detail = typeof step.text === 'string' && step.text.trim() ? `<p>${formatReadingHtml(step.text)}</p>` : '';
+          const detail = typeof step.text === 'string' && step.text.trim() ? `<p>${formatPosterReadingHtml(step.text)}</p>` : '';
           return `<li class="process-step"><span class="process-index">${label}</span><div class="process-copy"><h3>${escapeHtml(step.title)}</h3>${detail}</div></li>`;
         }).join('');
         return `<ol class="native-process" data-poster-process="true">${steps}</ol>`;
       }
       case 'reading_unit': {
         const thought = typeof el.thought === 'string' && el.thought.trim() !== ''
-          ? `<div class="reading-thought"><div class="reading-label">我的想法</div><p>${formatReadingHtml(el.thought)}</p></div>`
+          ? `<div class="reading-thought"><div class="reading-label">我的想法</div><p>${formatPosterReadingHtml(el.thought)}</p></div>`
           : '';
-        return `<section class="reading-unit"><div class="reading-quote"><div class="reading-label">原文划线</div><blockquote><p>${formatReadingHtml(el.quote)}</p></blockquote></div>${thought}</section>`;
+        return `<section class="reading-unit"><div class="reading-quote"><div class="reading-label">原文划线</div><blockquote><p>${formatPosterReadingHtml(el.quote)}</p></blockquote></div>${thought}</section>`;
       }
       default:
         return '';
@@ -132,6 +161,25 @@ function isLowDensityContinuationCard(card, { isFirst = false, isReadingNotes = 
     return '';
   }).join('').replace(/\s+/g, '');
   return visibleText.length > 0 && visibleText.length <= 160;
+}
+
+function isSparseSinglePosterCard(card, { totalCards = 1, isSeriesCover = false } = {}) {
+  if (totalCards !== 1 || isSeriesCover || !Array.isArray(card.body)) return false;
+  if (card.body.length < 1 || card.body.length > 3) return false;
+  if (card.body.some(element => ['media', 'process', 'command'].includes(element?.type))) return false;
+  const itemEntries = card.body.reduce((sum, element) => (
+    element?.type === 'items' && Array.isArray(element.entries) ? sum + element.entries.length : sum
+  ), 0);
+  const readingUnits = card.body.filter(element => element?.type === 'reading_unit').length;
+  if (itemEntries > 3 || readingUnits > 1) return false;
+  const visibleText = card.body.map(element => {
+    if (typeof element?.text === 'string') return element.text;
+    if (typeof element?.quote === 'string' || typeof element?.thought === 'string') return `${element.quote || ''}${element.thought || ''}`;
+    if (typeof element?.key === 'string' || typeof element?.value === 'string') return `${element.key || ''}${element.value || ''}`;
+    if (Array.isArray(element?.entries)) return element.entries.map(entry => `${entry?.label || ''}${entry?.text || ''}`).join('');
+    return '';
+  }).join('').replace(/\s+/g, '');
+  return visibleText.length > 0 && visibleText.length <= 220;
 }
 
 function isSparsePosterCard(card) {
@@ -200,6 +248,7 @@ function render(input, outputDir) {
   input.cards.forEach((card, i) => {
     const isFirst = i === 0;
     const isLast = i === totalCards - 1;
+    const isSeriesCover = isFirst && card.kind === 'cover';
     const pageNum = i + 1;
 
     // Multi-card series share one running skeleton, including the first card.
@@ -212,7 +261,7 @@ function render(input, outputDir) {
     // Build title block (only for first card)
     let titleBlock = '';
     if (isFirst) {
-      const titleFontSize = Math.min(calcPosterTitleFontSize(input.title), isReadingNotes ? 72 : 84);
+      const titleFontSize = Math.min(calcPosterTitleFontSize(input.title), isSeriesCover ? 84 : (isReadingNotes ? 72 : 84));
       titleBlock = `<div class="title-area"><h1 style="font-size:${titleFontSize}px">${escapeHtml(input.title)}</h1>${input.subtitle ? `<div class="subtitle">${escapeHtml(input.subtitle)}</div>` : ''}</div>`;
     }
 
@@ -244,21 +293,28 @@ function render(input, outputDir) {
     const cardTitle = card.title
       ? `<h2 class="reading-card-title">${escapeHtml(card.title)}</h2>`
       : '';
-    const bodyHtml = Array.isArray(card.body) ? renderCardBody(card.body) : '';
-    const sparseClass = !isReadingNotes && !isFieldNotes && isSparsePosterCard(card) ? ' sparse-poster' : '';
-    const balancedClass = isFieldNotes && isLowDensityContinuationCard(card, { isFirst, isReadingNotes }) ? ' field-notes-balanced' : '';
-    const evidenceClass = card.body?.some(element => element?.type === 'media') ? ' evidence-poster' : '';
-    const processClass = card.body?.some(element => element?.type === 'process') ? ' process-poster' : '';
-    const hasMediaCaption = card.body?.some(element => element?.type === 'media' && typeof element.caption === 'string' && element.caption.trim());
-    const mediaOnlyClass = card.body?.length === 1 && card.body[0]?.type === 'media' && !hasMediaCaption ? ' media-only-poster' : '';
-    const mediaWithCopyClass = card.body?.some(element => element?.type === 'media')
-      && (hasMediaCaption || card.body?.some(element => !['media', 'divider'].includes(element?.type)))
-      ? ' media-with-copy-poster'
-      : '';
-    const denseMediaCopyClass = mediaWithCopyClass && isDenseMediaCopyCard(card) ? ' media-copy-dense' : '';
-    const processOnlyClass = card.body?.length === 1 && card.body[0]?.type === 'process' ? ' process-only-poster' : '';
-    const singleClass = totalCards === 1 ? ' single-poster' : '';
-    html = html.replaceAll('{{CARD_CLASS}}', `${isFieldNotes ? ' field-notes' : ''}${singleClass}${sparseClass}${balancedClass}${evidenceClass}${processClass}${mediaOnlyClass}${mediaWithCopyClass}${denseMediaCopyClass}${processOnlyClass}`);
+    const bodyHtml = Array.isArray(card.body) ? renderCardBody(card.body, { isSeriesCover }) : '';
+    let cardClass;
+    if (isSeriesCover) {
+      cardClass = `${isFieldNotes ? ' field-notes' : ''} series-cover-poster`;
+    } else {
+      const sparseClass = !isReadingNotes && !isFieldNotes && isSparsePosterCard(card) ? ' sparse-poster' : '';
+      const balancedClass = isFieldNotes && isLowDensityContinuationCard(card, { isFirst, isReadingNotes }) ? ' field-notes-balanced' : '';
+      const evidenceClass = card.body?.some(element => element?.type === 'media') ? ' evidence-poster' : '';
+      const processClass = card.body?.some(element => element?.type === 'process') ? ' process-poster' : '';
+      const hasMediaCaption = card.body?.some(element => element?.type === 'media' && typeof element.caption === 'string' && element.caption.trim());
+      const mediaOnlyClass = card.body?.length === 1 && card.body[0]?.type === 'media' && !hasMediaCaption ? ' media-only-poster' : '';
+      const mediaWithCopyClass = card.body?.some(element => element?.type === 'media')
+        && (hasMediaCaption || card.body?.some(element => !['media', 'divider'].includes(element?.type)))
+        ? ' media-with-copy-poster'
+        : '';
+      const denseMediaCopyClass = mediaWithCopyClass && isDenseMediaCopyCard(card) ? ' media-copy-dense' : '';
+      const processOnlyClass = card.body?.length === 1 && card.body[0]?.type === 'process' ? ' process-only-poster' : '';
+      const singleClass = totalCards === 1 ? ' single-poster' : '';
+      const rhythmClass = isFieldNotes && isSparseSinglePosterCard(card, { totalCards, isSeriesCover }) ? ' field-notes-rhythm' : '';
+      cardClass = `${isFieldNotes ? ' field-notes' : ''}${singleClass}${rhythmClass}${sparseClass}${balancedClass}${evidenceClass}${processClass}${mediaOnlyClass}${mediaWithCopyClass}${denseMediaCopyClass}${processOnlyClass}`;
+    }
+    html = html.replaceAll('{{CARD_CLASS}}', cardClass);
     html = html.replaceAll('{{BODY_HTML}}', `${cardTitle}${bodyHtml}`);
     html = html.replaceAll('{{COLOPHON_BLOCK}}', colophonBlock);
     html = html.replaceAll('{{LOGO}}', logoPath ? escapeHtml(pathToFileURL(logoPath).href) : '');
@@ -281,4 +337,4 @@ function render(input, outputDir) {
   return results;
 }
 
-module.exports = { render, renderCardBody, calcPosterTitleFontSize, isSparsePosterCard, isLowDensityContinuationCard, isDenseMediaCopyCard };
+module.exports = { render, renderCardBody, calcPosterTitleFontSize, isSparsePosterCard, isSparseSinglePosterCard, isLowDensityContinuationCard, isDenseMediaCopyCard };

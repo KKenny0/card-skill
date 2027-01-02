@@ -67,6 +67,13 @@
           "body"
         ],
         "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cover"
+            ],
+            "description": "Optional standalone series cover role (Variant B title-first) for cards[0] in multi-card series with a hero visual and takeaway roadmap."
+          },
           "title": {
             "type": "string",
             "minLength": 1,

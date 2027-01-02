@@ -497,7 +497,32 @@ function validate(input, { checkLocalFiles = true } = {}) {
         errors.push(`cards[${i}] must be an object`);
         return;
       }
-      for (const key of Object.keys(card)) if (!['title', 'body'].includes(key)) errors.push(`cards[${i}]: unknown field "${key}"`);
+      for (const key of Object.keys(card)) if (!['title', 'body', 'kind'].includes(key)) errors.push(`cards[${i}]: unknown field "${key}"`);
+      if (card.kind !== undefined) {
+        if (card.kind !== 'cover') {
+          errors.push(`cards[${i}].kind must be "cover"`);
+        } else {
+          if (i !== 0) errors.push(`cards[${i}].kind="cover" is only allowed on cards[0]`);
+          if (input.cards.length < 3) errors.push('cards[0].kind="cover" requires a multi-card series with at least 3 cards');
+          if (typeof input.subtitle !== 'string' || input.subtitle.trim() === '') {
+            errors.push('cards[0].kind="cover" requires a non-empty subtitle');
+          }
+          if (Array.isArray(card.body)) {
+            const mediaItems = card.body.filter(el => el && el.type === 'media');
+            const listItems = card.body.filter(el => el && el.type === 'items');
+            const otherItems = card.body.filter(el => !el || !['media', 'items'].includes(el.type));
+            if (mediaItems.length !== 1 || listItems.length !== 1 || otherItems.length !== 0) {
+              errors.push('cards[0].kind="cover" body must contain exactly 1 media element and 1 items element, with no other body types');
+            }
+            if (listItems.length === 1) {
+              const entries = listItems[0].entries;
+              if (!Array.isArray(entries) || entries.length < 2 || entries.length > 6) {
+                errors.push('cards[0].kind="cover" roadmap items must contain 2 to 6 entries');
+              }
+            }
+          }
+        }
+      }
       if (card.title !== undefined && (typeof card.title !== 'string' || card.title.trim() === '')) {
         errors.push(`cards[${i}].title must be a non-empty string when provided`);
       }

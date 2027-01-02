@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "card_skill_version": "0.24.0",
+  "card_skill_version": "0.25.0",
   "images": [
     {
       "fixture": "evals/gallery/creative/comic.json",
@@ -13,7 +13,7 @@
       "width": 2160,
       "height": 2880,
       "render_contract_sha256": "b08f43fd43d993be07ff4da7494b0d745c67187f0269e5e7c6dc594a252079da",
-      "png_sha256": "6fbe81e81a1e89d9be98263bf1402c60ded83cd181f35ab7544f9f412f9411bf"
+      "png_sha256": "1809d2f4f81bb4fe8a53a74f03bd6ef7c84c41e04e66649bf98aa2c61e29516d"
     },
     {
       "fixture": "evals/gallery/creative/infograph.json",
@@ -78,7 +78,7 @@
       "width": 2160,
       "height": 1440,
       "render_contract_sha256": "5e9aa99925d3c197ac482c18b156099e8e94c5e756f4cd35b4e1c13a84267b08",
-      "png_sha256": "584fa6a784df0d553cf6e8105e3cc9705fe2a8ef27cb811b00e63da7565a681b"
+      "png_sha256": "11ce3b6007ce3615b5f865c3edfb1a64fe00683a51fb602eeb87ac75e4ac7cfd"
     },
     {
       "fixture": "evals/gallery/jobs/big.json",
@@ -130,7 +130,7 @@
       "width": 2160,
       "height": 2880,
       "render_contract_sha256": "41b27f9abc57bd27d90660c6ee92a5a5fbc69308c292b6f22c64b4ff758362e2",
-      "png_sha256": "dafbf417e7264bbbfc0066b79b0e7c3a8e988f6bd2a91eb642be8367b9878c5b"
+      "png_sha256": "7eedc5535eb395f47fc12753ab1763c8760fc04dc4bdaa941a44d4bdfed3d5f4"
     },
     {
       "fixture": "evals/gallery/jobs/reading-notes.json",
@@ -143,7 +143,7 @@
       "width": 2160,
       "height": 2880,
       "render_contract_sha256": "9918c5d7edf93ee29a89570fe2ee2986629c6d2954ec2fdfe05e3eb7b2816f63",
-      "png_sha256": "adcf6ccd20be4ad9e5ca80fe6120495a226c6d594ca54f542fe26cc92d6880d6"
+      "png_sha256": "26da85a4887ad85ec36a4254ef0bf68317c7062c42a407478f44e7f98b8a760d"
     },
     {
       "fixture": "evals/gallery/jobs/reading-report.json",
@@ -156,7 +156,7 @@
       "width": 2160,
       "height": 2880,
       "render_contract_sha256": "356cb16f25708e8d20f424c679ef1c6aae63406a44870af88254ad53599239e5",
-      "png_sha256": "f82b96ddb8ca1270fd6db0287d1de792b47d63fd1cccd6922756dc777da8dcf1"
+      "png_sha256": "85cfc48c0c2ab1a8eaf4a4b4e9cc99854e0df8eb603280899771a3bc246508b6"
     },
     {
       "fixture": "evals/gallery/jobs/whiteboard.json",

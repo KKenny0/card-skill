@@ -14,6 +14,21 @@ const posterRenderer = require('./renderers/poster');
 const longRenderer = require('./renderers/long');
 const whiteboardRenderer = require('./renderers/whiteboard');
 const studioRenderer = require('./renderers/studio-composition');
+const { validate } = require('./lib/schema');
+const { KENNY_TONE_PALETTES } = require('./lib/designs');
+
+function wcagContrastRatio(hex1, hex2) {
+  const lum = hex => {
+    const clean = hex.replace('#', '');
+    const [r, g, b] = [0, 2, 4].map(offset => {
+      const s = parseInt(clean.slice(offset, offset + 2), 16) / 255;
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [l1, l2] = [lum(hex1), lum(hex2)].sort((a, b) => b - a);
+  return (l1 + 0.05) / (l2 + 0.05);
+}
 
 function runCheck(htmlPath, { width = 1080, height = 1440, fullpage = false } = {}) {
   const args = [
@@ -151,6 +166,140 @@ export async function verifyTypography() {
       ] }] }],
     }, dir);
 
+    const typographicDir = path.join(dir, 'typographic-reg'); fs.mkdirSync(typographicDir);
+    const typographicOuts = posterRenderer.render({
+      mode: 'poster',
+      tone: 'warm',
+      title: '排版细节回归检验',
+      subtitle: '验证数字量词、专名保护、编号对齐与续卡接近性',
+      cards: [
+        {
+          body: [{
+            type: 'items',
+            entries: [
+              { label: '28 原型', text: '一次处理 3,000 个单元格后，再在 Google Flights 里核对 2.1 米间距的座位说明。' },
+              { label: '31 文档', text: '200\nms' },
+              { label: '33 离线', text: '编号前缀采用等宽字体，确保三行中文标签起点对齐。' },
+            ],
+          }],
+        },
+        {
+          title: '续卡标题接近性',
+          body: [{
+            type: 'items',
+            entries: [
+              { label: '01 规则', text: '页眉到续卡标题的距离大于标题到首条内容的距离。' },
+              { label: '02 校验', text: '同时保证正文与左栏维持同一条首行基线。' },
+            ],
+          }],
+        },
+      ],
+    }, typographicDir);
+
+    const coverHeroPath = path.join(ROOT, 'assets/cover-series/paper-wilderness/cooperation.png');
+    const coverContract = {
+      mode: 'poster',
+      tone: 'warm',
+      title: 'Google 2026 年度技巧',
+      subtitle: '70 条官方技巧里筛出 22 条，可直接照抄入口与问法',
+      cards: [
+        {
+          kind: 'cover',
+          body: [
+            { type: 'media', path: coverHeroPath, alt: '系列主视觉插图' },
+            {
+              type: 'items',
+              entries: [
+                { label: '02', text: '办公填表与邮件' },
+                { label: '03', text: '文档网页联动' },
+                { label: '04', text: '讲义自测建模' },
+                { label: '05', text: '原型与本地模型' },
+                { label: '06', text: '机票行程找店' },
+                { label: '07-08', text: '账单改图防骗' },
+              ],
+            },
+          ],
+        },
+        { title: '办公填表与邮件', body: [{ type: 'paragraph', text: '第二卡正文内容用于满足多卡系列约束。' }] },
+        { title: '文档网页联动', body: [{ type: 'paragraph', text: '第三卡正文内容用于满足多卡系列约束。' }] },
+      ],
+    };
+    assert.equal(validate(coverContract).valid, true, `valid cover contract rejected: ${JSON.stringify(validate(coverContract).errors)}`);
+    assert.equal(validate({ ...coverContract, cards: coverContract.cards.slice(0, 2) }).valid, false, 'kind=cover must reject <3 cards');
+    assert.equal(validate({ ...coverContract, subtitle: '' }).valid, false, 'kind=cover must reject empty subtitle');
+    assert.equal(validate({
+      ...coverContract,
+      cards: [
+        { body: [{ type: 'paragraph', text: '普通首卡' }] },
+        { ...coverContract.cards[0] },
+        coverContract.cards[2],
+      ],
+    }).valid, false, 'kind=cover must reject non-first card');
+    assert.equal(validate({
+      ...coverContract,
+      cards: [
+        { kind: 'intro', body: coverContract.cards[0].body },
+        coverContract.cards[1],
+        coverContract.cards[2],
+      ],
+    }).valid, false, 'unknown card.kind must be rejected');
+    assert.equal(validate({
+      ...coverContract,
+      cards: [
+        {
+          kind: 'cover',
+          body: [
+            ...coverContract.cards[0].body,
+            { type: 'paragraph', text: '不允许额外段落' },
+          ],
+        },
+        coverContract.cards[1],
+        coverContract.cards[2],
+      ],
+    }).valid, false, 'kind=cover must reject extra body element types');
+    assert.equal(validate({
+      ...coverContract,
+      cards: [
+        {
+          kind: 'cover',
+          body: [
+            { type: 'media', path: coverHeroPath, alt: '系列主视觉插图' },
+            { type: 'items', entries: [{ label: '02', text: '仅一条' }] },
+          ],
+        },
+        coverContract.cards[1],
+        coverContract.cards[2],
+      ],
+    }).valid, false, 'kind=cover must reject roadmap with <2 entries');
+    assert.equal(validate({
+      ...coverContract,
+      cards: [
+        {
+          kind: 'cover',
+          body: [
+            { type: 'media', path: coverHeroPath, alt: '系列主视觉插图' },
+            {
+              type: 'items',
+              entries: [
+                { label: '02', text: '一' },
+                { label: '03', text: '二' },
+                { label: '04', text: '三' },
+                { label: '05', text: '四' },
+                { label: '06', text: '五' },
+                { label: '07', text: '六' },
+                { label: '08', text: '七' },
+              ],
+            },
+          ],
+        },
+        coverContract.cards[1],
+        coverContract.cards[2],
+      ],
+    }).valid, false, 'kind=cover must reject roadmap with >6 entries');
+
+    const coverDir = path.join(dir, 'series-cover'); fs.mkdirSync(coverDir);
+    const coverOuts = posterRenderer.render(coverContract, coverDir);
+
     const longHtml = path.join(dir, 'long.html');
     const longOut = longRenderer.render(longJob.outputs[0].render_contract, longHtml);
     const wbHtml = path.join(dir, 'whiteboard.html');
@@ -167,6 +316,9 @@ export async function verifyTypography() {
       ['poster-field-notes[0]', fieldOuts[0]],
       ['poster-field-notes[1]', fieldOuts[1]],
       ['poster-stacked', stackedOut],
+      ['poster-typographic[0]', typographicOuts[0]],
+      ['poster-typographic[1]', typographicOuts[1]],
+      ['poster-series-cover[0]', coverOuts[0]],
       ['long.json', longOut],
       ['whiteboard.json', wbOut],
       ['infograph-a2a.json', infoOut],
@@ -179,6 +331,14 @@ export async function verifyTypography() {
       });
       assert.equal(check.report?.pass, true, `${label} failed check-output: ${JSON.stringify(check.report?.issues)}`);
     }
+
+    const coverCheck = runCheck(coverOuts[0].htmlPath, {
+      width: coverOuts[0].captureWidth,
+      height: coverOuts[0].captureHeight,
+      fullpage: coverOuts[0].fullpage,
+    });
+    assert.equal(coverCheck.report?.pass, true, `series cover failed check-output: ${JSON.stringify(coverCheck.report?.issues)}`);
+    assert.deepEqual(coverCheck.report?.issues || [], [], `series cover must have 0 errors and 0 warnings: ${JSON.stringify(coverCheck.report?.issues)}`);
 
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage({ viewport: { width: 1080, height: 1440 } });
@@ -193,6 +353,61 @@ export async function verifyTypography() {
     await page.evaluate(() => document.fonts.ready);
     const reportLabelLines = await readVisualLines(page, '.item .label');
     assert.deepEqual(reportLabelLines, [['从哪里开始'], ['中间发生什么'], ['最后如何判断']], `reading-report labels wrapped unexpectedly: ${JSON.stringify(reportLabelLines)}`);
+    const reportBodyLines = await readVisualLines(page, '.item p:last-child');
+    for (const blockLines of reportBodyLines) {
+      for (let i = 0; i < blockLines.length - 1; i += 1) {
+        const boundary = `${blockLines[i].slice(-1)}${blockLines[i + 1].slice(0, 1)}`;
+        assert.notEqual(boundary, '重复', `reading-report split word 重/复 across lines: ${JSON.stringify(blockLines)}`);
+        assert.notEqual(boundary, '编织', `reading-report split word 编/织 across lines: ${JSON.stringify(blockLines)}`);
+      }
+    }
+
+    await page.goto(pathToFileURL(typographicOuts[0].htmlPath).href, { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    const typoLines = await readVisualLines(page, '.item p:last-child');
+    assert.ok(typoLines[0].some(line => line.includes('3,000 个')), `expected "3,000 个" unbroken on one line: ${JSON.stringify(typoLines[0])}`);
+    assert.ok(typoLines[0].some(line => line.includes('2.1 米')), `expected "2.1 米" unbroken on one line: ${JSON.stringify(typoLines[0])}`);
+    assert.ok(typoLines[0].some(line => line.replace(/\u00a0/g, ' ').includes('Google Flights')), `expected "Google Flights" unbroken on one line: ${JSON.stringify(typoLines[0])}`);
+    assert.deepEqual(typoLines[1], ['200', 'ms'], `expected explicit newline in "200\\nms" preserved: ${JSON.stringify(typoLines[1])}`);
+    const labelCjkSpread = await page.evaluate(() => {
+      const labels = [...document.querySelectorAll('.field-notes .item .label .label-text')];
+      const lefts = labels.map(el => el.getBoundingClientRect().left);
+      return Math.max(...lefts) - Math.min(...lefts);
+    });
+    assert.ok(labelCjkSpread <= 0.5, `expected numbered label CJK start X spread <= 0.5px, got ${labelCjkSpread}`);
+
+    await page.goto(pathToFileURL(typographicOuts[1].htmlPath).href, { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    const proximity = await page.evaluate(() => {
+      const header = document.querySelector('.field-notes .header');
+      const h2 = document.querySelector('.field-notes .reading-card-title');
+      const item1 = document.querySelector('.field-notes .item-group .item p:last-child');
+      return {
+        headerToH2: h2.getBoundingClientRect().top - header.getBoundingClientRect().bottom,
+        h2ToItem1: item1.getBoundingClientRect().top - h2.getBoundingClientRect().bottom,
+      };
+    });
+    assert.ok(proximity.headerToH2 > proximity.h2ToItem1, `expected headerToH2 (${proximity.headerToH2}) > h2ToItem1 (${proximity.h2ToItem1})`);
+
+    await page.goto(pathToFileURL(coverOuts[0].htmlPath).href, { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    const coverMetrics = await page.evaluate(() => {
+      const h1 = document.querySelector('.series-cover-poster .title-area h1');
+      const bodyContent = document.querySelector('.series-cover-poster .body-content');
+      let lastContentBottom = 0;
+      for (const el of bodyContent.querySelectorAll('*')) {
+        const rect = el.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          lastContentBottom = Math.max(lastContentBottom, rect.bottom);
+        }
+      }
+      return {
+        h1FontSize: parseFloat(getComputedStyle(h1).fontSize),
+        lastContentBottom,
+      };
+    });
+    assert.ok(coverMetrics.h1FontSize >= 72, `expected series cover h1 >= 72px, got ${coverMetrics.h1FontSize}`);
+    assert.ok(coverMetrics.lastContentBottom <= 1364, `expected series cover lastContentBottom <= 1364px, got ${coverMetrics.lastContentBottom}`);
 
     await page.goto(pathToFileURL(stackedOut.htmlPath).href, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
@@ -223,7 +438,64 @@ export async function verifyTypography() {
     assert.equal(longMetrics.h2BorderBottom, '0px', 'long h2 should not carry redundant bottom hairline');
     assert.equal(longMetrics.noteBorderTop, '0px', 'long note layer-card should not carry redundant top hairline');
 
-    console.log('Typography regression tests passed: wide-body/short-label orphan detection, explicit-break exclusion, adaptive label layouts, poster/reading-report/reading-notes/long/whiteboard/infograph/sketchnote acceptance.');
+    for (const [label, out] of [
+      ['poster.json', posterOut],
+      ['reading-report.json', reportOut],
+      ['reading-notes.json', notesOut],
+    ]) {
+      await page.goto(pathToFileURL(out.htmlPath).href, { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
+      const rhythm = await page.evaluate(() => {
+        const card = document.querySelector('.card');
+        const titleArea = card.querySelector('.title-area');
+        const body = card.querySelector('.body-content');
+        const lastTitleEl = titleArea?.lastElementChild;
+        const firstBodyChild = body?.firstElementChild;
+        const firstContentEl = firstBodyChild?.classList.contains('item-group')
+          ? firstBodyChild.querySelector('.item p, .item .label')
+          : firstBodyChild;
+        const titleToBodyGap = lastTitleEl && firstContentEl
+          ? firstContentEl.getBoundingClientRect().top - lastTitleEl.getBoundingClientRect().bottom
+          : null;
+        const items = [...card.querySelectorAll('.item-group .item')];
+        let intraGap = null;
+        if (items.length >= 2) {
+          intraGap = items[1].querySelector('p:last-child').getBoundingClientRect().top
+            - items[0].querySelector('p:last-child').getBoundingClientRect().bottom;
+        } else {
+          const quote = card.querySelector('.reading-quote');
+          const thought = card.querySelector('.reading-thought');
+          if (quote && thought) {
+            intraGap = thought.getBoundingClientRect().top - quote.getBoundingClientRect().bottom;
+          }
+        }
+        return {
+          hasRhythm: card.classList.contains('field-notes-rhythm'),
+          paddingTop: getComputedStyle(card).paddingTop,
+          scrollHeight: card.scrollHeight,
+          titleToBodyGap,
+          intraGap,
+        };
+      });
+      assert.equal(rhythm.hasRhythm, true, `${label} must carry field-notes-rhythm`);
+      assert.equal(rhythm.paddingTop, '116px', `${label} field-notes-rhythm paddingTop drifted: ${rhythm.paddingTop}`);
+      assert.ok(rhythm.scrollHeight <= 1441, `${label} overflowed 1440px: ${rhythm.scrollHeight}`);
+      assert.ok(rhythm.titleToBodyGap > rhythm.intraGap, `${label} titleToBodyGap (${rhythm.titleToBodyGap}) must exceed intraGap (${rhythm.intraGap})`);
+    }
+
+    for (const [idx, out] of fieldOuts.entries()) {
+      const html = fs.readFileSync(out.htmlPath, 'utf8');
+      assert.doesNotMatch(html, /class="card[^">]*field-notes-rhythm/, `multi-card poster-field-notes[${idx}] must not carry field-notes-rhythm`);
+    }
+
+    const warmTone = KENNY_TONE_PALETTES.tone_warm;
+    const reflectiveTone = KENNY_TONE_PALETTES.tone_reflective;
+    assert.ok(wcagContrastRatio(warmTone.accent, warmTone.canvas) >= 5.5, 'tone_warm accent WCAG contrast must be >= 5.5');
+    assert.ok(wcagContrastRatio(reflectiveTone.accent, reflectiveTone.canvas) >= 4.5, 'tone_reflective accent WCAG contrast must be >= 4.5');
+    assert.ok(wcagContrastRatio(reflectiveTone.inkMuted, reflectiveTone.canvas) >= 4.5, 'tone_reflective inkMuted WCAG contrast must be >= 4.5');
+    assert.ok(wcagContrastRatio(reflectiveTone.accent, reflectiveTone.inkMuted) >= 1.5, 'tone_reflective accent vs inkMuted luminance contrast must be >= 1.5');
+
+    console.log('Typography regression tests passed: wide-body/short-label orphan detection, explicit-break exclusion, adaptive label layouts, sparse single-card rhythm, WCAG tone contrast, poster/reading-report/reading-notes/long/whiteboard/infograph/sketchnote acceptance.');
   } finally {
     if (browser) await browser.close();
     fs.rmSync(dir, { recursive: true, force: true });

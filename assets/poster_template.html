@@ -603,7 +603,7 @@
   html:has(.field-notes), body:has(.field-notes) { background: var(--bg); }
   .card.field-notes { padding:76px 76px 76px 90px; text-autospace:normal; }
   .field-notes::before { content:''; position:absolute; left:42px; top:79px; width:10px; height:24px; background:var(--accent); clip-path:polygon(0 0,100% 15%,100% 100%,0 85%); }
-  .field-notes .header { padding-bottom:22px; margin-bottom:var(--space-block); }
+  .field-notes .header { padding-bottom:22px; margin-bottom:48px; }
   .field-notes .page-indicator { color:var(--accent); }
   .field-notes .title-area { flex:0; padding:14px 0 var(--space-block); }
   .field-notes .title-area h1 { line-height:var(--type-title-lh); text-wrap:balance; }
@@ -612,12 +612,15 @@
   .field-notes .body-content h2 { font-size:var(--type-section); line-height:var(--type-section-lh); margin-bottom:var(--space-intra); text-wrap:balance; }
   .field-notes .body-content > h2:not(:first-child) { margin-top:var(--space-group); }
   .field-notes .body-content > p { font-size:var(--type-body); line-height:var(--type-body-lh); margin:0 0 var(--space-item); text-wrap:pretty; line-break:strict; word-break:normal; }
+  .field-notes .keep-word { white-space:nowrap; }
   .field-notes .item-group { display:grid; grid-template-columns:fit-content(9em) minmax(0,1fr); gap:var(--space-intra) 32px; margin:var(--space-intra) 0 var(--space-block); font-size:var(--type-label); }
   .field-notes .item-group:first-child { margin-top:0; }
   .field-notes .item-group:last-child { margin-bottom:0; }
-  .field-notes .item { flex:0 0 auto; display:grid; grid-column:1 / -1; grid-template-columns:subgrid; column-gap:inherit; align-items:start; padding:var(--space-intra) 0; margin:0; border:0; }
+  .field-notes .item { flex:0 0 auto; display:grid; grid-column:1 / -1; grid-template-columns:subgrid; column-gap:inherit; align-items:first baseline; padding:var(--space-intra) 0; margin:0; border:0; }
   .field-notes .item + .item { border-top:0; }
   .field-notes .item .label { font-family:var(--font-label); font-weight:400; overflow-wrap:anywhere; font-size:var(--type-label); line-height:var(--type-label-lh); color:var(--ink-muted); letter-spacing:0; padding:0; margin-bottom:0; text-transform:none; }
+  .field-notes .item .label .label-num { font-family:var(--font-mono); font-variant-numeric:tabular-nums lining-nums; display:inline-block; min-width:2.0ch; color:var(--ink-muted); }
+  .field-notes .item .label .label-text { color:var(--ink-muted); }
   .field-notes .item p:last-child { font-size:var(--type-body); line-height:var(--type-body-lh); margin:0; white-space:pre-line; overflow-wrap:anywhere; text-wrap:pretty; line-break:strict; word-break:normal; }
   .field-notes .item-group-stacked .item { display:flex; flex-direction:column; gap:8px; padding:var(--space-intra) 0; }
   .field-notes .item-group-stacked .item .label { font-size:var(--type-label); line-height:var(--type-label-lh); text-wrap:balance; }
@@ -629,7 +632,10 @@
   .field-notes .body-content:has(.highlight) .item { padding:14px 0; }
   .field-notes:not(:has(.title-area)) .body-content:has(.highlight) .item { padding:18px 0; }
   /* Content capabilities share the same field-notes reading surface. */
-  .field-notes .reading-card-title { font:400 var(--type-section)/var(--type-section-lh) var(--zh-serif) !important; margin-bottom:var(--space-item) !important; text-wrap:balance; }
+  .field-notes .reading-card-title { font:400 var(--type-section)/var(--type-section-lh) var(--zh-serif) !important; margin-bottom:16px !important; text-wrap:balance; }
+  .field-notes .reading-card-title + .item-group { margin-top:0; }
+  .field-notes .item-group .item:first-child,
+  .field-notes:not(:has(.title-area)) .body-content:has(.highlight) .item-group .item:first-child { padding-top:10px; }
   .field-notes .reading-unit { padding:var(--space-item) 0; }
   .field-notes .reading-unit + .reading-unit { border-top:0; margin-top:var(--space-intra); }
   .field-notes .reading-label { font:400 var(--type-label)/1.4 var(--font-label); letter-spacing:0; margin-bottom:var(--space-inline); }
@@ -650,6 +656,28 @@
   .card.field-notes.media-copy-dense .item-group { row-gap:10px; margin:10px 0 14px; }
   .card.field-notes.media-copy-dense .item { padding:10px 0; }
   .card.field-notes.media-copy-dense .data-row { padding:10px 0; }
+  /* Sparse single-card vertical rhythm (3a-rhythm): gentle breathing while preserving title-to-body proximity. */
+  .card.field-notes.field-notes-rhythm { --space-block:44px; padding-top:116px; }
+  .card.field-notes.field-notes-rhythm::before { top:119px; }
+  .card.field-notes.field-notes-rhythm .item-group { row-gap:8px; }
+  .card.field-notes.field-notes-rhythm .item,
+  .card.field-notes.field-notes-rhythm .item-group .item:first-child { padding:24px 0; }
+  .card.field-notes.field-notes-rhythm .reading-unit { padding:32px 0; }
+  .card.field-notes.field-notes-rhythm .reading-thought { margin-top:32px; }
+  /* Standalone series cover (Variant B: title-first hero + two-column roadmap). */
+  .card.field-notes.series-cover-poster .header { margin-bottom:44px; }
+  .card.field-notes.series-cover-poster .title-area { flex:0 0 auto; padding:0; margin-bottom:44px; border-bottom:0; }
+  .card.field-notes.series-cover-poster .title-area h1 { line-height:1.18; margin-bottom:20px; }
+  .card.field-notes.series-cover-poster .title-area .subtitle { font-size:var(--type-subtitle); line-height:1.48; }
+  .card.field-notes.series-cover-poster .body-content { flex:0 0 auto; }
+  .card.field-notes.series-cover-poster .evidence-media { flex:0 0 auto; width:100%; margin:0 0 48px; display:flex; flex-direction:column; align-items:center; }
+  .card.field-notes.series-cover-poster .evidence-media img { display:block; width:100%; height:auto; max-height:500px; min-height:0; flex:0 0 auto; object-fit:contain; }
+  .card.field-notes.series-cover-poster .cover-roadmap { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:44px; row-gap:28px; margin:0; padding-top:38px; border-top:1px solid var(--hairline); }
+  .card.field-notes.series-cover-poster .cover-roadmap-item { display:grid; grid-column:auto; grid-template-columns:var(--col1-num-w, 52px) minmax(0, 1fr); align-items:baseline; column-gap:12px; padding:0; }
+  .card.field-notes.series-cover-poster .cover-roadmap-item:nth-child(even) { grid-template-columns:var(--col2-num-w, 52px) minmax(0, 1fr); }
+  .card.field-notes.series-cover-poster .cover-roadmap-item:first-child { padding-top:0; }
+  .card.field-notes.series-cover-poster .cover-roadmap-num { font:500 26px/1.2 var(--mono); color:var(--accent); letter-spacing:0.01em; font-variant-numeric:tabular-nums lining-nums; white-space:nowrap; }
+  .card.field-notes.series-cover-poster .cover-roadmap-label { font:400 36px/1.35 var(--zh-serif); color:var(--ink); margin:0; white-space:nowrap; }
 </style>
 </head>
 <body>

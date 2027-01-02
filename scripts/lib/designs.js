@@ -22,9 +22,9 @@ const KENNY_STYLE = Object.freeze({
 });
 
 const KENNY_TONE_PALETTES = Object.freeze({
-  tone_reflective: Object.freeze({ surface:'light', canvas:'#f4f1eb', accent:'#746452', ink:'#2b2925', inkMuted:'#6a6258', surface1:'#fbf8f2', surface2:'#e8e1d6', hairline:'#d5cdc0' }),
+  tone_reflective: Object.freeze({ surface:'light', canvas:'#f4f1eb', accent:'#5e4332', ink:'#2b2925', inkMuted:'#756d63', surface1:'#fbf8f2', surface2:'#e8e1d6', hairline:'#d5cdc0' }),
   tone_sharp:      Object.freeze({ surface:'light', canvas:'#f1efe9', accent:'#87463f', ink:'#292724', inkMuted:'#655d57', surface1:'#faf8f3', surface2:'#e6dfd5', hairline:'#d2c9bd' }),
-  tone_warm:       Object.freeze({ surface:'light', canvas:'#f7f1e6', accent:'#9a6846', ink:'#2d271f', inkMuted:'#6c5f51', surface1:'#fcf8f0', surface2:'#eadfce', hairline:'#d8cbb9' }),
+  tone_warm:       Object.freeze({ surface:'light', canvas:'#f7f1e6', accent:'#824f2e', ink:'#2d271f', inkMuted:'#6c5f51', surface1:'#fcf8f0', surface2:'#eadfce', hairline:'#d8cbb9' }),
   tone_technical:  Object.freeze({ surface:'light', canvas:'#f2f3ee', accent:'#365d71', ink:'#1f2a2f', inkMuted:'#5d6968', surface1:'#fafbf7', surface2:'#e3e7df', hairline:'#d0d7ce' }),
 });
 
